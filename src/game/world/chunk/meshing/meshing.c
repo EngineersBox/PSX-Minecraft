@@ -1,6 +1,7 @@
 #include "meshing.h"
 
 #include "../../../blocks/blocks.h"
+#include <assert.h>
 
 const INDEX QUAD_INDICES[FACE_DIRECTION_COUNT] = {
     [0]={3,2,1,0},
@@ -49,29 +50,30 @@ MeshPrimitive* createPrimitive(ChunkMesh* mesh,
     return primitive;
 }
 
+
 SVECTOR createVertex(const i32 chunk_origin_x,
                      const i32 chunk_origin_y,
                      const i32 chunk_origin_z,
                      const FaceDirection face_dir,
-                     const i32 axis,
+                     const fixedi32 axis,
                      const fixedi32 axis_offset, // [0, BLOCK_SIZE)
-                     const i32 x,
-                     const i32 y) {
+                     const fixedi32 x,
+                     const fixedi32 y) {
     assert(axis_offset >= 0);
     assert(axis_offset < BLOCK_SIZE);
     SVECTOR vertex = {0};
 #define pos(_x, _y, _z) vec3_i16( \
-    (chunk_origin_x + (_x)) * BLOCK_SIZE, \
-    (chunk_origin_y - (_y)) * BLOCK_SIZE, \
-    (chunk_origin_z + (_z)) * BLOCK_SIZE \
+    (chunk_origin_x * BLOCK_SIZE) + (_x), \
+    (chunk_origin_y * BLOCK_SIZE) - (_y), \
+    (chunk_origin_z * BLOCK_SIZE) + (_z) \
 )
     switch (face_dir) {
-        case FACE_DIR_DOWN: vertex = pos(x, axis, y); vertex.vy += axis_offset; break;
-        case FACE_DIR_UP: vertex = pos(x, axis + 1, y); vertex.vy -= axis_offset; break;
-        case FACE_DIR_LEFT: vertex = pos(axis, y, x); vertex.vx += axis_offset; break;
-        case FACE_DIR_RIGHT: vertex = pos(axis + 1, y, x); vertex.vx -= axis_offset; break;
-        case FACE_DIR_BACK: vertex = pos(x, y, axis); vertex.vz += axis_offset; break;
-        case FACE_DIR_FRONT: vertex = pos(x, y, axis + 1); vertex.vz -= axis_offset; break;
+        case FACE_DIR_DOWN: vertex = pos(x, axis + axis_offset, y); break;
+        case FACE_DIR_UP: vertex = pos(x, axis + ONE_BLOCK - axis_offset, y); break;
+        case FACE_DIR_LEFT: vertex = pos(axis + axis_offset, y, x); break;
+        case FACE_DIR_RIGHT: vertex = pos(axis + ONE_BLOCK - axis_offset, y, x); break;
+        case FACE_DIR_BACK: vertex = pos(x, y, axis + axis_offset); break;
+        case FACE_DIR_FRONT: vertex = pos(x, y, axis + ONE_BLOCK -axis_offset);  break;
     }
 #undef pos
     return vertex;
@@ -82,10 +84,10 @@ void createVertices(Chunk* chunk,
                     const FaceDirection face_dir,
                     const i32 axis,
                     const fixedi32 axis_offset,
-                    const i32 x,
-                    const i32 y,
-                    const i32 w,
-                    const i32 h) {
+                    const fixedi32 x,
+                    const fixedi32 y,
+                    const fixedi32 w,
+                    const fixedi32 h) {
     Mesh* const mesh = &chunk->mesh.face_meshes[face_dir];
     // Construct vertices relative to chunk mesh bottom left origin
     const i32 chunk_origin_x = chunk->position.vx * CHUNK_SIZE;

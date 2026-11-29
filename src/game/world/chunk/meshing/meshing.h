@@ -35,20 +35,20 @@ SVECTOR createVertex(const i32 chunk_origin_x,
                      const i32 chunk_origin_y,
                      const i32 chunk_origin_z,
                      const FaceDirection face_dir,
-                     const i32 axis,
+                     const fixedi32 axis, // [0, BLOCK_SIZE)
                      const fixedi32 axis_offset, // [0, BLOCK_SIZE)
-                     const i32 x,
-                     const i32 y);
+                     const fixedi32 x, // [0, BLOCK_SIZE)
+                     const fixedi32 y /* [0, BLOCK_SIZE) */);
 
 void createVertices(Chunk* chunk,
                     MeshPrimitive* primitive,
                     const FaceDirection face_dir,
                     const i32 axis,
                     const fixedi32 axis_offset,
-                    const i32 x,
-                    const i32 y,
-                    const i32 w,
-                    const i32 h);
+                    const fixedi32 x, // [0, BLOCK_SIZE)
+                    const fixedi32 y, // [0, BLOCK_SIZE)
+                    const fixedi32 w, // [0, BLOCK_SIZE)
+                    const fixedi32 h /* [0, BLOCK_SIZE) */);
 
 void createNormal(ChunkMesh* mesh,
                   MeshPrimitive* primitive,
