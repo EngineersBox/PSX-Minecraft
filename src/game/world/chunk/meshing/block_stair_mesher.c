@@ -5,6 +5,8 @@
 #include "../../../blocks/blocks.h"
 #include "../../../../logging/logging.h"
 
+static TextureAttributes attributes[FACE_DIRECTION_COUNT] = {0};
+
 INLINE static void meshTop(Chunk* chunk,
                            const PlaneMeshingDataKey* data,
                            const Texture* texture_override,
@@ -12,9 +14,10 @@ INLINE static void meshTop(Chunk* chunk,
                            const u32 x,
                            const u32 y,
                            const u8 rotation_index) { // 0: LEFT, 1: RIGHT, 2: BACK, 3: FRONT
-    const TextureAttributes* attributes = texture_attributes_override != NULL
-        ? &texture_attributes_override[data->face]
-        : &blockGetFaceAttributes(data->block->id, data->block->metadata_id)[data->face];
+    TextureAttributes* attribute = &attributes[data->face];
+    *attribute = texture_attributes_override != NULL
+        ? texture_attributes_override[data->face]
+        : blockGetFaceAttributes(data->block->id, data->block->metadata_id)[data->face];
     const bool flip_sides = (rotation_index & 0b01) == 0;
     fixedi32 upper_x, lower_x;
     fixedi32 upper_y, lower_y;
@@ -29,18 +32,18 @@ INLINE static void meshTop(Chunk* chunk,
         upper_w = lower_w = ONE_BLOCK >> 1;
         upper_h = lower_h = ONE_BLOCK;
         upper_attributes = (TextureAttributes) {
-            .u = attributes->u + flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
-            .v = attributes->v,
+            .u = attribute->u + flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
+            .v = attribute->v,
             .w = BLOCK_TEXTURE_SIZE >> 1,
             .h = BLOCK_TEXTURE_SIZE,
-            .tint = vec3_rgb(0)
+            .tint = attribute->tint
         };
         lower_attributes = (TextureAttributes) {
-            .u = attributes->u + !flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
-            .v = attributes->v,
+            .u = attribute->u + !flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
+            .v = attribute->v,
             .w = BLOCK_TEXTURE_SIZE >> 1,
             .h = BLOCK_TEXTURE_SIZE,
-            .tint = vec3_rgb(0)
+            .tint = attribute->tint
         };
     } else {
         // Split horizontally
@@ -50,35 +53,36 @@ INLINE static void meshTop(Chunk* chunk,
         upper_w = lower_w = ONE_BLOCK;
         upper_h = lower_h = ONE_BLOCK >> 1;
         upper_attributes = (TextureAttributes) {
-            .u = attributes->u,
-            .v = attributes->v + flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
+            .u = attribute->u,
+            .v = attribute->v + flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
             .w = BLOCK_TEXTURE_SIZE,
             .h = BLOCK_TEXTURE_SIZE >> 1,
-            .tint = vec3_rgb(0)
+            .tint = attribute->tint
         };
-        upper_attributes = (TextureAttributes) {
-            .u = attributes->u,
-            .v = attributes->v + !flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
+        lower_attributes = (TextureAttributes) {
+            .u = attribute->u,
+            .v = attribute->v + !flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
             .w = BLOCK_TEXTURE_SIZE,
             .h = BLOCK_TEXTURE_SIZE >> 1,
-            .tint = vec3_rgb(0)
+            .tint = attribute->tint
         };
     }
     // NOTE: Top (back half upper):
     //       +---+
     //       |   |
     //       +---+
-    MeshPrimitive* upper_primitive = createPrimitive(
+    *attribute = upper_attributes;
+    MeshPrimitive* primitive = createPrimitive(
         &chunk->mesh,
         data,
         1,
         1,
         texture_override,
-        &upper_attributes 
+        attributes 
     );
     createVertices(
         chunk,
-        upper_primitive,
+        primitive,
         data->face,
         data->axis,
         0,
@@ -89,7 +93,7 @@ INLINE static void meshTop(Chunk* chunk,
     );
     createNormal(
         &chunk->mesh,
-        upper_primitive,
+        primitive,
         data->block,
         data->face
     );
@@ -97,17 +101,18 @@ INLINE static void meshTop(Chunk* chunk,
     //       +---+
     //       |   |
     //       +---+
-    MeshPrimitive* lower_primitive = createPrimitive(
+    *attribute = lower_attributes;
+    primitive = createPrimitive(
         &chunk->mesh,
         data,
         1,
         1,
         texture_override,
-        &lower_attributes
+        attributes
     );
     createVertices(
         chunk,
-        lower_primitive,
+        primitive,
         data->face,
         data->axis,
         ONE_BLOCK >> 1,
@@ -118,7 +123,7 @@ INLINE static void meshTop(Chunk* chunk,
     );
     createNormal(
         &chunk->mesh,
-        lower_primitive,
+        primitive,
         data->block,
         data->face
     );
@@ -129,14 +134,13 @@ INLINE static void meshLeft(Chunk* chunk,
                             const Texture* texture_override,
                             const TextureAttributes* texture_attributes_override,
                             const u32 x,
-                            const u32 y,
-                            const u8 rotation_index) {
-    // TODO: Upper:
+                            const u32 y) {
+    // NOTE: Upper:
     //       +-+
     //       | |
     //       +-+
 
-    MeshPrimitive* upper_primitive = createPrimitive(
+    MeshPrimitive* primitive = createPrimitive(
         &chunk->mesh,
         data,
         1,
@@ -144,10 +148,63 @@ INLINE static void meshLeft(Chunk* chunk,
         texture_override,
         texture_attributes_override
     );
-    // TODO: Lower:
+    createVertices(
+        chunk,
+        primitive,
+        data->face,
+        data->axis,
+        0,
+        x * ONE_BLOCK,
+        y * ONE_BLOCK,
+        ONE_BLOCK >> 1,
+        ONE_BLOCK >> 1
+    );
+    createNormal(
+        &chunk->mesh,
+        primitive,
+        data->block,
+        data->face
+    );
+    // NOTE: Lower:
     //       +---+
     //       |   |
     //       +---+
+    TextureAttributes* attribute = &attributes[data->face];
+    *attribute = texture_attributes_override != NULL
+        ? texture_attributes_override[data->face]
+        : blockGetFaceAttributes(data->block->id, data->block->metadata_id)[data->face];
+    *attribute = (TextureAttributes) {
+        .u = attribute->u,
+        .v = attribute->v + (BLOCK_TEXTURE_SIZE >> 1),
+        .w = BLOCK_TEXTURE_SIZE,
+        .h = BLOCK_TEXTURE_SIZE >> 1,
+        .tint = attribute->tint
+    };
+    primitive = createPrimitive(
+        &chunk->mesh,
+        data,
+        1,
+        1,
+        texture_override,
+        attributes
+    );
+    createVertices(
+        chunk,
+        primitive,
+        data->face,
+        data->axis,
+        0,
+        x * ONE_BLOCK,
+        (y * ONE_BLOCK) + (ONE_BLOCK >> 1),
+        ONE_BLOCK,
+        ONE_BLOCK >> 1
+    );
+    createNormal(
+        &chunk->mesh,
+        primitive,
+        data->block,
+        data->face
+    );
 }
 
 INLINE static void meshRight(Chunk* chunk,
@@ -155,16 +212,87 @@ INLINE static void meshRight(Chunk* chunk,
                              const Texture* texture_override,
                              const TextureAttributes* texture_attributes_override,
                              const u32 x,
-                             const u32 y,
-                             const u8 rotation_index) {
-    // TODO: Upper:
+                             const u32 y) {
+    // NOTE: Upper:
     //         +-+
     //         | |
     //         +-+
-    // TODO: Lower:
+    TextureAttributes* attribute = &attributes[data->face];
+    *attribute = texture_attributes_override != NULL
+        ? texture_attributes_override[data->face]
+        : blockGetFaceAttributes(data->block->id, data->block->metadata_id)[data->face];
+    *attribute = (TextureAttributes) {
+        .u = attribute->u + (BLOCK_TEXTURE_SIZE >> 1),
+        .v = attribute->v,
+        .w = BLOCK_TEXTURE_SIZE >> 1,
+        .h = BLOCK_TEXTURE_SIZE,
+        .tint = attribute->tint
+    };
+    MeshPrimitive* primitive = createPrimitive(
+        &chunk->mesh,
+        data,
+        1,
+        1,
+        texture_override,
+        attributes 
+    );
+    createVertices(
+        chunk,
+        primitive,
+        data->face,
+        data->axis,
+        0,
+        (x * ONE_BLOCK) + (ONE_BLOCK >> 1),
+        y * ONE_BLOCK,
+        ONE_BLOCK >> 1,
+        ONE_BLOCK >> 1
+    );
+    createNormal(
+        &chunk->mesh,
+        primitive,
+        data->block,
+        data->face
+    );
+    // NOTE: Lower:
     //       +---+
     //       |   |
     //       +---+
+    attribute = &attributes[data->face];
+    *attribute = texture_attributes_override != NULL
+        ? texture_attributes_override[data->face]
+        : blockGetFaceAttributes(data->block->id, data->block->metadata_id)[data->face];
+    *attribute = (TextureAttributes) {
+        .u = attribute->u,
+        .v = attribute->v + (BLOCK_TEXTURE_SIZE >> 1),
+        .w = BLOCK_TEXTURE_SIZE,
+        .h = BLOCK_TEXTURE_SIZE >> 1,
+        .tint = attribute->tint
+    };
+    primitive = createPrimitive(
+        &chunk->mesh,
+        data,
+        1,
+        1,
+        texture_override,
+        attributes
+    );
+    createVertices(
+        chunk,
+        primitive,
+        data->face,
+        data->axis,
+        0,
+        x * ONE_BLOCK,
+        (y * ONE_BLOCK) + (ONE_BLOCK >> 1),
+        ONE_BLOCK,
+        ONE_BLOCK >> 1
+    );
+    createNormal(
+        &chunk->mesh,
+        primitive,
+        data->block,
+        data->face
+    );
 }
 
 INLINE static void meshFront(Chunk* chunk,
@@ -172,16 +300,76 @@ INLINE static void meshFront(Chunk* chunk,
                              const Texture* texture_override,
                              const TextureAttributes* texture_attributes_override,
                              const u32 x,
-                             const u32 y,
-                             const u8 rotation_index) {
-    // TODO: Upper face (back half upper):
+                             const u32 y) {
+    // NOTE: Upper face (back half upper):
     //       +---+
     //       |   |
     //       +---+
-    // TODO: Lower face (front half lower):
+    MeshPrimitive* primitive = createPrimitive(
+        &chunk->mesh,
+        data,
+        1,
+        1,
+        texture_override,
+        texture_attributes_override
+    );
+    createVertices(
+        chunk,
+        primitive,
+        data->face,
+        data->axis,
+        ONE_BLOCK >> 1,
+        x * ONE_BLOCK,
+        y * ONE_BLOCK,
+        ONE_BLOCK,
+        ONE_BLOCK >> 1
+    );
+    createNormal(
+        &chunk->mesh,
+        primitive,
+        data->block,
+        data->face
+    );
+    // NOTE: Lower face (front half lower):
     //       +---+
     //       |   |
     //       +---+
+    TextureAttributes* attribute = &attributes[data->face];
+    *attribute = texture_attributes_override != NULL
+        ? texture_attributes_override[data->face]
+        : blockGetFaceAttributes(data->block->id, data->block->metadata_id)[data->face];
+    *attribute = (TextureAttributes) {
+        .u = attribute->u,
+        .v = attribute->v + (BLOCK_TEXTURE_SIZE >> 1),
+        .w = BLOCK_TEXTURE_SIZE,
+        .h = BLOCK_TEXTURE_SIZE >> 1,
+        .tint = attribute->tint
+    };
+    primitive = createPrimitive(
+        &chunk->mesh,
+        data,
+        1,
+        1,
+        texture_override,
+        attributes
+    );
+    createVertices(
+        chunk,
+        primitive,
+        data->face,
+        data->axis,
+        0,
+        y * ONE_BLOCK,
+        (x * ONE_BLOCK) + (ONE_BLOCK >> 1),
+        ONE_BLOCK,
+        ONE_BLOCK >> 1
+    );
+    createNormal(
+        &chunk->mesh,
+        primitive,
+        data->block,
+        data->face
+    );
 }
 
 void meshBlockTypeStair(Chunk* chunk,
@@ -195,6 +383,32 @@ void meshBlockTypeStair(Chunk* chunk,
     const u8 rotation_index = data->block->orientation - FACE_DIR_LEFT;
     switch (data->face) {
         case FACE_DIR_DOWN:
+            meshBlockTypeSolid(
+                chunk,
+                data,
+                texture_override,
+                texture_attributes_override,
+                x,
+                y,
+                1,
+                1
+            );
+			return;
+        case FACE_DIR_UP:
+            meshTop(chunk, data, texture_override, texture_attributes_override, x, y, rotation_index);
+			return;
+        default:
+            // Everything else is based on relative orientation
+            break;
+    }
+    const u8 relative_face = FACE_DIR_LEFT + ((data->face - FACE_DIR_LEFT + rotation_index) % 4);
+    switch (relative_face) {
+        case FACE_DIR_LEFT:
+            meshLeft(chunk, data, texture_override, texture_attributes_override, x, y);
+			break;
+        case FACE_DIR_RIGHT:
+            meshRight(chunk, data, texture_override, texture_attributes_override, x, y);
+			break;
         case FACE_DIR_BACK:
             meshBlockTypeSolid(
                 chunk,
@@ -206,19 +420,11 @@ void meshBlockTypeStair(Chunk* chunk,
                 1,
                 1
             );
-			break;
-        case FACE_DIR_UP:
-            meshTop(chunk, data, texture_override, texture_attributes_override, x, y, rotation_index);
-			break;
-        case FACE_DIR_LEFT:
-            meshLeft(chunk, data, texture_override, texture_attributes_override, x, y, rotation_index);
-			break;
-        case FACE_DIR_RIGHT:
-            meshRight(chunk, data, texture_override, texture_attributes_override, x, y, rotation_index);
-			break;
+            break;
         case FACE_DIR_FRONT:
-            meshFront(chunk, data, texture_override, texture_attributes_override, x, y, rotation_index);
+            meshFront(chunk, data, texture_override, texture_attributes_override, x, y);
 			break;
+        default:
+            errorAbort("[block_stair_mesher.c] Invalid orientation: %d\n", relative_face);
     }
-    UNIMPLEMENTED();
 }
