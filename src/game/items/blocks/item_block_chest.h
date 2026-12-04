@@ -15,8 +15,8 @@ DEFN_ITEM_BLOCK(ChestItemBlock);
     .max_durability = 0, \
     .type = ITEM_TYPE_BLOCK, \
     .tool_type = TOOL_TYPE_NONE, \
-    .armour_type = ARMOURTYPE_NONE, \
-    .material = ITEMMATERIAL_NONE, \
+    .armour_type = ARMOUR_TYPE_NONE, \
+    .material = ITEM_MATERIAL_NONE, \
     .name = "chest" \
 })
 

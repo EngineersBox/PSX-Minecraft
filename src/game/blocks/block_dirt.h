@@ -16,7 +16,7 @@ DEFN_BLOCK_CONSTRUCTOR(dirt);
 #define dirtBlockCreateAttributes() declareBlockAttributes( \
     .hardness = 2048, \
     .tool_type = TOOL_TYPE_SHOVEL, \
-    .tool_material = ITEMMATERIAL_WOOD, \
+    .tool_material = ITEM_MATERIAL_WOOD, \
     .can_harvest = toolTypeBitset(1,1,1,1,1,1), \
     .face_attributes = DIRT_FACE_ATTRIBUTES, \
     .name = "dirt" \

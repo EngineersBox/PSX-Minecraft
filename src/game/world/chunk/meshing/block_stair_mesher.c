@@ -26,11 +26,11 @@ INLINE static void meshTop(Chunk* chunk,
     TextureAttributes upper_attributes, lower_attributes;
     if (rotation_index > 1) {
         // Split vertically
-        upper_x = x * ONE_BLOCK + (flip_sides * (ONE_BLOCK >> 1));
-        lower_x = x * ONE_BLOCK + (!flip_sides * (ONE_BLOCK >> 1));
-        upper_y = lower_y = y * ONE_BLOCK;
-        upper_w = lower_w = ONE_BLOCK >> 1;
-        upper_h = lower_h = ONE_BLOCK;
+        upper_x = x * BLOCK_SIZE + (flip_sides * (BLOCK_SIZE >> 1));
+        lower_x = x * BLOCK_SIZE + (!flip_sides * (BLOCK_SIZE >> 1));
+        upper_y = lower_y = y * BLOCK_SIZE;
+        upper_w = lower_w = BLOCK_SIZE >> 1;
+        upper_h = lower_h = BLOCK_SIZE;
         upper_attributes = (TextureAttributes) {
             .u = attribute->u + flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
             .v = attribute->v,
@@ -47,11 +47,11 @@ INLINE static void meshTop(Chunk* chunk,
         };
     } else {
         // Split horizontally
-        upper_x = lower_x = x * ONE_BLOCK;
-        upper_y = y * ONE_BLOCK + (flip_sides * (ONE_BLOCK >> 1));
-        lower_y = y * ONE_BLOCK + (!flip_sides * (ONE_BLOCK >> 1));
-        upper_w = lower_w = ONE_BLOCK;
-        upper_h = lower_h = ONE_BLOCK >> 1;
+        upper_x = lower_x = x * BLOCK_SIZE;
+        upper_y = y * BLOCK_SIZE + (flip_sides * (BLOCK_SIZE >> 1));
+        lower_y = y * BLOCK_SIZE + (!flip_sides * (BLOCK_SIZE >> 1));
+        upper_w = lower_w = BLOCK_SIZE;
+        upper_h = lower_h = BLOCK_SIZE >> 1;
         upper_attributes = (TextureAttributes) {
             .u = attribute->u,
             .v = attribute->v + flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
@@ -115,7 +115,7 @@ INLINE static void meshTop(Chunk* chunk,
         primitive,
         data->face,
         data->axis,
-        ONE_BLOCK >> 1,
+        BLOCK_SIZE >> 1,
         lower_x,
         lower_y,
         lower_w,
@@ -154,10 +154,10 @@ INLINE static void meshLeft(Chunk* chunk,
         data->face,
         data->axis,
         0,
-        x * ONE_BLOCK,
-        y * ONE_BLOCK,
-        ONE_BLOCK >> 1,
-        ONE_BLOCK >> 1
+        x * BLOCK_SIZE,
+        y * BLOCK_SIZE,
+        BLOCK_SIZE >> 1,
+        BLOCK_SIZE >> 1
     );
     createNormal(
         &chunk->mesh,
@@ -194,10 +194,10 @@ INLINE static void meshLeft(Chunk* chunk,
         data->face,
         data->axis,
         0,
-        x * ONE_BLOCK,
-        (y * ONE_BLOCK) + (ONE_BLOCK >> 1),
-        ONE_BLOCK,
-        ONE_BLOCK >> 1
+        x * BLOCK_SIZE,
+        (y * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
+        BLOCK_SIZE,
+        BLOCK_SIZE >> 1
     );
     createNormal(
         &chunk->mesh,
@@ -242,10 +242,10 @@ INLINE static void meshRight(Chunk* chunk,
         data->face,
         data->axis,
         0,
-        (x * ONE_BLOCK) + (ONE_BLOCK >> 1),
-        y * ONE_BLOCK,
-        ONE_BLOCK >> 1,
-        ONE_BLOCK >> 1
+        (x * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
+        y * BLOCK_SIZE,
+        BLOCK_SIZE >> 1,
+        BLOCK_SIZE >> 1
     );
     createNormal(
         &chunk->mesh,
@@ -282,10 +282,10 @@ INLINE static void meshRight(Chunk* chunk,
         data->face,
         data->axis,
         0,
-        x * ONE_BLOCK,
-        (y * ONE_BLOCK) + (ONE_BLOCK >> 1),
-        ONE_BLOCK,
-        ONE_BLOCK >> 1
+        x * BLOCK_SIZE,
+        (y * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
+        BLOCK_SIZE,
+        BLOCK_SIZE >> 1
     );
     createNormal(
         &chunk->mesh,
@@ -318,11 +318,11 @@ INLINE static void meshFront(Chunk* chunk,
         primitive,
         data->face,
         data->axis,
-        ONE_BLOCK >> 1,
-        x * ONE_BLOCK,
-        y * ONE_BLOCK,
-        ONE_BLOCK,
-        ONE_BLOCK >> 1
+        BLOCK_SIZE >> 1,
+        x * BLOCK_SIZE,
+        y * BLOCK_SIZE,
+        BLOCK_SIZE,
+        BLOCK_SIZE >> 1
     );
     createNormal(
         &chunk->mesh,
@@ -359,10 +359,10 @@ INLINE static void meshFront(Chunk* chunk,
         data->face,
         data->axis,
         0,
-        y * ONE_BLOCK,
-        (x * ONE_BLOCK) + (ONE_BLOCK >> 1),
-        ONE_BLOCK,
-        ONE_BLOCK >> 1
+        y * BLOCK_SIZE,
+        (x * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
+        BLOCK_SIZE,
+        BLOCK_SIZE >> 1
     );
     createNormal(
         &chunk->mesh,

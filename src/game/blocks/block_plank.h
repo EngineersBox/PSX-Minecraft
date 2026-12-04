@@ -12,7 +12,7 @@ DEFN_BLOCK_CONSTRUCTOR(plank);
 
 #define plankBlockCreateAttributes() declareBlockAttributes(\
     .tool_type = TOOL_TYPE_AXE, \
-    .tool_material = ITEMMATERIAL_WOOD, \
+    .tool_material = ITEM_MATERIAL_WOOD, \
     .can_harvest = toolTypeBitset(1,1,1,1,1,1), \
     .face_attributes = PLANK_FACE_ATTRIBUTES, \
     .name = "plank" \

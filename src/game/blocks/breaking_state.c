@@ -33,7 +33,7 @@ void breakingStateCalculateTicks(BreakingState* state,
     const ToolType block_tool_type = blockGetToolType(block->id);
     const ItemMaterial block_tool_material = blockGetToolMaterial(block->id);
     ToolType item_tool_type = TOOL_TYPE_NONE;
-    ItemMaterial item_tool_material = ITEMMATERIAL_NONE;
+    ItemMaterial item_tool_material = ITEM_MATERIAL_NONE;
     if (held_item != NULL) {
         const Item* item = VCAST_PTR(Item*, held_item);
         const ItemID item_id = item->id;

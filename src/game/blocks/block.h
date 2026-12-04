@@ -88,13 +88,13 @@ typedef struct BlockAttributes {
     char* name;
 } BlockAttributes;
 
-#define declareBlockAttributes(_name, _face_attriutes, ...) ((BlockAttributes) { \
+#define declareBlockAttributes(...) ((BlockAttributes) { \
     .slipperiness = BLOCK_DEFAULT_SLIPPERINESS, \
     .hardness = BLOCK_DEFAULT_RESISTANCE, \
     .resistance = BLOCK_DEFAULT_RESISTANCE, \
     .type = BLOCK_TYPE_SOLID, \
     .tool_type = TOOL_TYPE_NONE, \
-    .tool_material = ITEMMATERIAL_NONE, \
+    .tool_material = ITEM_MATERIAL_NONE, \
     .can_harvest = 0, \
     .propagates_sunlight = false, \
     .propagates_blocklight = false, \

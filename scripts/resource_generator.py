@@ -189,14 +189,14 @@ def main():
     parser_block.add_argument(
         "--tool_material",
         type=str,
-        default="ITEMMATERIAL_NONE",
+        default="ITEM_MATERIAL_NONE",
         choices=[
-            "ITEMMATERIAL_NONE",
-            "ITEMMATERIAL_WOOD",
-            "ITEMMATERIAL_STONE",
-            "ITEMMATERIAL_IRON",
-            "ITEMMATERIAL_GOLD",
-            "ITEMMATERIAL_DIAMOND"
+            "ITEM_MATERIAL_NONE",
+            "ITEM_MATERIAL_WOOD",
+            "ITEM_MATERIAL_STONE",
+            "ITEM_MATERIAL_IRON",
+            "ITEM_MATERIAL_GOLD",
+            "ITEM_MATERIAL_DIAMOND"
         ],
         help="Minimum material level of the tool used to mine this block"
     )

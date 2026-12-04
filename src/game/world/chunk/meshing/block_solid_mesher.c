@@ -24,10 +24,10 @@ void meshBlockTypeSolid(Chunk* chunk,
         data->face,
         data->axis,
         0,
-        x * ONE_BLOCK,
-        y * ONE_BLOCK,
-        w * ONE_BLOCK,
-        h * ONE_BLOCK
+        x * BLOCK_SIZE,
+        y * BLOCK_SIZE,
+        w * BLOCK_SIZE,
+        h * BLOCK_SIZE
     );
     createNormal(
         &chunk->mesh,

@@ -69,11 +69,11 @@ SVECTOR createVertex(const i32 chunk_origin_x,
 )
     switch (face_dir) {
         case FACE_DIR_DOWN: vertex = pos(x, axis + axis_offset, y); break;
-        case FACE_DIR_UP: vertex = pos(x, axis + ONE_BLOCK - axis_offset, y); break;
+        case FACE_DIR_UP: vertex = pos(x, axis + BLOCK_SIZE - axis_offset, y); break;
         case FACE_DIR_LEFT: vertex = pos(axis + axis_offset, y, x); break;
-        case FACE_DIR_RIGHT: vertex = pos(axis + ONE_BLOCK - axis_offset, y, x); break;
+        case FACE_DIR_RIGHT: vertex = pos(axis + BLOCK_SIZE - axis_offset, y, x); break;
         case FACE_DIR_BACK: vertex = pos(x, y, axis + axis_offset); break;
-        case FACE_DIR_FRONT: vertex = pos(x, y, axis + ONE_BLOCK -axis_offset);  break;
+        case FACE_DIR_FRONT: vertex = pos(x, y, axis + BLOCK_SIZE - axis_offset);  break;
     }
 #undef pos
     return vertex;
@@ -98,7 +98,7 @@ void createVertices(Chunk* chunk,
     chunk_origin_y, \
     chunk_origin_z, \
     face_dir, \
-    axis, \
+    axis * BLOCK_SIZE, \
     axis_offset, \
     (_x), \
     (_y) \

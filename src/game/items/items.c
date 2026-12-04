@@ -8,10 +8,11 @@
 #include "blocks/item_block_grass.h"
 #include "blocks/item_block_plank.h"
 #include "blocks/item_block_stone.h"
+#include "blocks/item_block_wooden_stairs.h"
 #include "item.h"
 #include "item_id.h"
 
-// TODO: I think both arrays should be constant and initialised
+// NOTE: I think both arrays should be constant and initialised
 //       at compile time. We know all of the ctor's ahead of time
 //       so there is no point in leaving it to runtime init with
 //       the helper macros. A bit more dev pain, but worth the
@@ -27,6 +28,7 @@ ItemConstructor item_constructors[ITEM_COUNT] = {
     [ITEMID_CRAFTING_TABLE]=itemConstructor(craftingTable),
     [ITEMID_FURNACE]=itemConstructor(furnace),
     [ITEMID_CHEST]=itemConstructor(chest),
+    [ITEMID_WOODEN_STAIRS]=itemConstructor(woodenStairs),
 };
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Woverride-init"
@@ -40,6 +42,7 @@ ItemAttributes item_attributes[ITEM_COUNT] = {
     [ITEMID_CRAFTING_TABLE]=craftingTableItemBlockAttributes(),
     [ITEMID_FURNACE]=furnaceItemBlockAttributes(),
     [ITEMID_CHEST]=chestItemBlockAttributes(),
+    [ITEMID_WOODEN_STAIRS]=woodenStairsItemBlockAttributes(),
 };
 #pragma GCC diagnostic pop
 

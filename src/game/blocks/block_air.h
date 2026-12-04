@@ -18,7 +18,7 @@ DEFN_BLOCK_CONSTRUCTOR(air);
     .resistance = 0, \
     .type = BLOCK_TYPE_EMPTY, \
     .tool_type = TOOL_TYPE_NONE, \
-    .tool_material = ITEMMATERIAL_NONE, \
+    .tool_material = ITEM_MATERIAL_NONE, \
     .can_harvest = toolTypeBitset(0,0,0,0,0,0), \
     .propagates_sunlight = true, \
     .propagates_blocklight = true, \

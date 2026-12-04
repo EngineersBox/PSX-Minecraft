@@ -15,6 +15,7 @@
 #include "blocks/item_block_crafting_table.h"
 #include "blocks/item_block_furnace.h"
 #include "blocks/item_block_chest.h"
+#include "../../debug/debug_defines.h"
 
 #define DEBUG_ITEM_ID_CHECK 1
 
@@ -45,7 +46,19 @@ extern ItemAttributes item_attributes[ITEM_COUNT];
 #define itemGetMaxDurability(id) itemGetAttribute(id, max_durability)
 #define itemHasDurability(id) (itemGetMaxDurability(id) > 0)
 #define itemGetBurnTicks(id) itemGetAttribute(id, burn_ticks)
+
+#if isDebugEnabled()
+#define itemGetConstructor(id) ({\
+    const ItemConstructor __cons = item_constructors[(id)]; \
+    if (__cons == NULL) { \
+        errorAbort("[ERROR] Missing item constructor for id %d\n", id);\
+    } \
+    __cons; \
+})
+#else
 #define itemGetConstructor(id) item_constructors[(id)]
+#endif
+
 
 // void itemsInitialiseBuiltin();
 

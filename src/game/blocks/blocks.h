@@ -8,6 +8,7 @@
 #include "../items/tools/tool_type.h"
 // Used in macro
 #include "../logging/logging.h"
+#include "../../debug/debug_defines.h"
 #include "../../util/inttypes.h"
 // These includes allow for only including blocks.h
 // and getting access to all blocks instantly
@@ -56,6 +57,19 @@ void blocksInitialiseBuiltin();
 #define blockGetOpacityBitset(id, orientation) (block_type_opacity_bitset[blockGetType(id)][(orientation)])
 #define blockIsFaceOpaque(block, face) ((blockGetOpacityBitset((block)->id, (block)->orientation) >> (face)) & 0b1)
 #define blockHasCustomUpdateFunction(iblock) ((iblock)->vptr->update != IBlock_update)
+
+#if isDebugEnabled()
+#define blockGetConstructor(_id) ({\
+    const __typeof__(id) id = (_id); \
+    const BlockConstructor __ctor = block_constructors[(id)]; \
+    if (__ctor == NULL) {\
+        errorAbort("[ERROR] Missing block constructor for id %d\n", (id)); \
+    } \
+    block_constructors[id]; \
+})
+#else
+#define blockGetComnstructor(id) block_constructors[(id)]
+#endif
 
 #define opacityBitset(down, up, left, right, back, front) (\
       ((down) << FACE_DIR_DOWN) \

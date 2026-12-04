@@ -187,7 +187,7 @@ void updateBreakingState(Player* player, const RayCastResult* result, const Worl
     const ToolType block_tool_type = blockGetToolType(block_id);
     const ItemMaterial block_tool_material = blockGetToolMaterial(block_id);
     ToolType item_tool_type = TOOL_TYPE_NONE;
-    ItemMaterial item_tool_material = ITEMMATERIAL_NONE;
+    ItemMaterial item_tool_material = ITEM_MATERIAL_NONE;
     if (iitem == NULL) {
         // No item in the player's hand
         goto remove_world_block;

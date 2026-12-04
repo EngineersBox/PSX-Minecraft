@@ -37,22 +37,22 @@ typedef enum ItemType {
 #define ARMOUR_TYPE_COUNT 5
 #define ARMOUR_TYPE_COUNT_BITS 3
 typedef enum ArmourType {
-    ARMOURTYPE_NONE = 0,
-    ARMOURTYPE_HELMET,
-    ARMOURTYPE_CHESTPLATE,
-    ARMOURTYPE_LEGGINGS,
-    ARMOURTYPE_BOOTS
+    ARMOUR_TYPE_NONE = 0,
+    ARMOUR_TYPE_HELMET,
+    ARMOUR_TYPE_CHESTPLATE,
+    ARMOUR_TYPE_LEGGINGSd ,
+    ARMOUR_TYPE_BOOTS
 } ArmourType;
 
 #define ITEM_MATERIAL_COUNT 6
 #define ITEM_MATERIAL_COUNT_BITS 3
 typedef enum ItemMaterial {
-    ITEMMATERIAL_NONE = 0,
-    ITEMMATERIAL_WOOD,
-    ITEMMATERIAL_STONE,
-    ITEMMATERIAL_IRON,
-    ITEMMATERIAL_GOLD,
-    ITEMMATERIAL_DIAMOND
+    ITEM_MATERIAL_NONE = 0,
+    ITEM_MATERIAL_WOOD,
+    ITEM_MATERIAL_STONE,
+    ITEM_MATERIAL_IRON,
+    ITEM_MATERIAL_GOLD,
+    ITEM_MATERIAL_DIAMOND
 } ItemMaterial;
 
 #define ITEM_NAME_MAX_LEN 255
@@ -75,8 +75,8 @@ typedef struct ItemAttributes {
     .max_durability = 0, \
     .type = ITEM_TYPE_BLOCK, \
     .tool_type = TOOL_TYPE_NONE, \
-    .armour_type = ARMOURTYPE_NONE, \
-    .material = ITEMMATERIAL_NONE, \
+    .armour_type = ARMOUR_TYPE_NONE, \
+    .material = ITEM_MATERIAL_NONE, \
     ._pad = 0, \
     .burn_ticks = 0, \
     .name = (_name), \

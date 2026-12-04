@@ -16,7 +16,7 @@ DEFN_BLOCK_CONSTRUCTOR(grass);
     .hardness = 2457, \
     .resistance = 12288, \
     .tool_type = TOOL_TYPE_SHOVEL, \
-    .tool_material = ITEMMATERIAL_WOOD, \
+    .tool_material = ITEM_MATERIAL_WOOD, \
     .can_harvest = toolTypeBitset(1,1,1,1,1,1), \
     .face_attributes = GRASS_FACE_ATTRIBUTES, \
     .name = "grass" \

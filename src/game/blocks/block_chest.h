@@ -80,8 +80,8 @@ DEFN_BLOCK_STATEFUL(ChestBlock, CHEST,
 DEFN_BLOCK_CONSTRUCTOR(chest);
 
 #define chestBlockCreateAttributes() declareBlockAttributes(\
-    .tool_Type = TOOLK_TYPE_AXE, \
-    .tool_material = ITEMMATERIAL_WOOD, \
+    .tool_type = TOOL_TYPE_AXE, \
+    .tool_material = ITEM_MATERIAL_WOOD, \
     .can_harvest = toolTypeBitset(0,0,1,0,0,0), \
     .face_attributes = CHEST_FACE_ATTRIBUTES, \
     .name = "chest" \

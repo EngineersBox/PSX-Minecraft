@@ -6,6 +6,7 @@
 #include "block_chest.h"
 #include "block_furnace.h"
 #include "block_plank.h"
+#include "block_wooden_stairs.h"
 
 BlockAttributes block_attributes[BLOCK_COUNT] = {0};
 // TODO: I think this array should be constant and initialised
@@ -109,6 +110,7 @@ DECL_BLOCK(PlankBlock, PLANK, 1, plankBlockFaceAttributes());
 DECL_BLOCK(CraftingTableBlock, CRAFTING_TABLE, 1, craftingTableBlockFaceAttributes());
 DECL_BLOCK(FurnaceBlock, FURNACE, 8, furnaceBlockFaceAttributes());
 DECL_BLOCK(ChestBlock, CHEST, 12, chestBlockFaceAttributes());
+DECL_BLOCK(WoodenStairsBlock, WOODEN_STAIRS, 1, woodenStairsBlockFaceAttributes());
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Woverride-init"
@@ -143,6 +145,10 @@ void blocksInitialiseBuiltin() {
     );
     initBlockStateful(FURNACE, furnaceBlockCreateAttributes(), furnaceBlockCreate);
     initBlockStateful(CHEST, chestBlockCreateAttributes(), chestBlockCreate);
+    initBlockSingleton(
+        WoodenStairsBlock, WOODEN_STAIRS,
+        woodenStairsBlockCreateAttributes(), woodenStairsBlockCreate
+    );
 }
 #pragma GCC diagnostic pop
 
