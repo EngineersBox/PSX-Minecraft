@@ -63,6 +63,7 @@ u8 block_type_opacity_bitset[BLOCK_TYPE_COUNT][FACE_DIRECTION_COUNT] = {
     [BLOCK_TYPE_HASH]=ALL_FACE_DIRECTIONS_TRANSPARENT,
     [BLOCK_TYPE_PLATE]=ALL_FACE_DIRECTIONS_TRANSPARENT,
     [BLOCK_TYPE_DOOR]=ALL_FACE_DIRECTIONS_TRANSPARENT,
+    [BLOCK_TYPE_TRAP_DOOR]=ALL_FACE_DIRECTIONS_TRANSPARENT,
     [BLOCK_TYPE_ROD]=ALL_FACE_DIRECTIONS_TRANSPARENT,
     [BLOCK_TYPE_LIQUID]=ALL_FACE_DIRECTIONS_TRANSPARENT,
 };
@@ -145,10 +146,7 @@ void blocksInitialiseBuiltin() {
     );
     initBlockStateful(FURNACE, furnaceBlockCreateAttributes(), furnaceBlockCreate);
     initBlockStateful(CHEST, chestBlockCreateAttributes(), chestBlockCreate);
-    initBlockSingleton(
-        WoodenStairsBlock, WOODEN_STAIRS,
-        woodenStairsBlockCreateAttributes(), woodenStairsBlockCreate
-    );
+    initBlockStateful(WOODEN_STAIRS, woodenStairsBlockCreateAttributes(), woodenStairsBlockCreate);
 }
 #pragma GCC diagnostic pop
 

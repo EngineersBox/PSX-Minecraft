@@ -6,7 +6,7 @@
 #include <interface99.h>
 
 #include "block.h"
-DEFN_BLOCK_STATELESS(WoodenStairsBlock, WOODEN_STAIRS);
+DEFN_BLOCK_STATEFUL(WoodenStairsBlock, WOODEN_STAIRS);
 
 DEFN_BLOCK_CONSTRUCTOR(woodenStairs);
 

@@ -42,6 +42,7 @@ static MeshingFn meshing_functions[BLOCK_TYPE_COUNT] = {
     [BLOCK_TYPE_HASH]=NULL,
     [BLOCK_TYPE_PLATE]=NULL,
     [BLOCK_TYPE_DOOR]=NULL,
+    [BLOCK_TYPE_TRAP_DOOR]=NULL,
     [BLOCK_TYPE_ROD]=NULL,
     [BLOCK_TYPE_LIQUID]=NULL,
 };

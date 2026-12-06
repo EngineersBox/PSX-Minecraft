@@ -1,11 +1,23 @@
 #include "block_wooden_stairs.h"
 
+#include "block.h"
 #include "block_id.h"
 #include "../items/blocks/item_block_wooden_stairs.h"
-#include "../../logging/logging.h"
 #include "../../util/interface99_extensions.h"
+#include "../../util/memory.h"
 
-DEFN_BLOCK_CONSTRUCTOR_IMPL_STATELESS(woodenStairs, WOODEN_STAIRS)
+DEFN_BLOCK_CONSTRUCTOR_IMPL_STATEFUL(woodenStairs) {
+    if (from_item != NULL) {
+        Item* item = VCAST_PTR(Item*, from_item);
+        item->stack_size--;
+    }
+    IBlock* iblock = iblockCreate();
+    WoodenStairsBlock* wooden_stairs_block = malloc(sizeof(WoodenStairsBlock));
+    zeroed(wooden_stairs_block);
+    DYN_PTR(iblock, WoodenStairsBlock, IBlock, wooden_stairs_block);
+    VCALL(*iblock, init);
+    return iblock;
+}
 
 void woodenStairsBlockInit(VSelf) ALIAS("WoodenStairsBlock_init");
 void WoodenStairsBlock_init(VSelf) {

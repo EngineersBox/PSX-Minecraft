@@ -370,7 +370,7 @@ INLINE static void playerInputHandlerUse(const PlayerInputHandlerContext* ctx) {
             // world according to how the camera was orientated when placing.
             block->orientation = faceDirectionOpposing(block->orientation);
             /* NOTE: Checking equal to 0 and not less than or equal to 0
-             *       allows for the bug that means a a stack size of 2^31 - 1
+             *       allows for the bug that creates a stack size of 2^31 - 1
              *       which is effectively infinite
              */
             if (item->stack_size == 0) {

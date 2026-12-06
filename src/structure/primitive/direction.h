@@ -19,14 +19,28 @@ typedef enum FaceDirection {
     FACE_DIR_FRONT = 5
 } FaceDirection;
 
+static const u16 FACE_DIRECTION_RELATIVE_LEFT_INDICES = FACE_DIR_DOWN 
+    | (FACE_DIR_UP << 2)
+    | (FACE_DIR_BACK << 4)
+    | (FACE_DIR_FRONT << 6)
+    | (FACE_DIR_RIGHT << 8)
+    | (FACE_DIR_LEFT << 10);
+static const u16 FACE_DIRECTION_RELATIVE_RIGHT_INDICES = FACE_DIR_DOWN
+    | (FACE_DIR_UP << 2)
+    | (FACE_DIR_FRONT << 4)
+    | (FACE_DIR_BACK << 6)
+    | (FACE_DIR_LEFT << 8)
+    | (FACE_DIR_RIGHT << 10);
+
+#define faceDirectionRelativeLeft(dir) ((FACE_DIRECTION_RELATIVE_LEFT_INDICES >> (dir * 2)) & 0b11)
+#define faceDirectionRelativeRight(dir) ((FACE_DIRECTION_RELATIVE_RIGHT_INDICES >> (dir * 2)) & 0b11)
+
 // Negative Y up
 extern const SVECTOR FACE_DIRECTION_NORMALS[FACE_DIRECTION_COUNT];
 extern const SVECTOR FACE_DIRECTION_NORMALS_UNIT[FACE_DIRECTION_COUNT];
 // Positive Y up
 extern const SVECTOR FACE_DIRECTION_NORMALS_WORLD[FACE_DIRECTION_COUNT];
 extern const SVECTOR FACE_DIRECTION_NORMALS_WORLD_UNIT[FACE_DIRECTION_COUNT];
-extern const SVECTOR FACE_DIRECTION_RELATIVE_LEFT[FACE_DIRECTION_COUNT];
-extern const SVECTOR FACE_DIRECTION_RELATIVE_RIGHT[FACE_DIRECTION_COUNT];
 
 extern const INDEX FACE_DIRECTION_INDICES[FACE_DIRECTION_COUNT];
 
@@ -96,13 +110,5 @@ extern const INDEX FACE_DIRECTION_INDICES[FACE_DIRECTION_COUNT];
 * @return @code FaceDirection@endcode corresponding to closes direction
 */
 FaceDirection faceDirectionClosestNormal(const VECTOR vec);
-
-// Given target_direction, a direction relative to FACE_DIR_FRONT,
-// this computes the equivalent direction of target_direction
-// relevant to front_direction, right_direction, up_direction.
-FaceDirection faceDirectionRelative(FaceDirection target_direction,
-                                    FaceDirection front_direction,
-                                    FaceDirection right_direction,
-                                    FaceDirection up_direction);
 
 #endif // _PSXMC__STRUCTURE_PRIMITIVE__DIRECTION_H_

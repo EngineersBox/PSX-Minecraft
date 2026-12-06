@@ -35,7 +35,7 @@
 
 typedef u8 BlockID;
 
-#define BLOCK_TYPE_COUNT 11
+#define BLOCK_TYPE_COUNT 12
 #define BLOCK_TYPE_COUNT_BITS 4
 typedef enum BlockType {
     BLOCK_TYPE_EMPTY = 0,
@@ -53,8 +53,10 @@ typedef enum BlockType {
     BLOCK_TYPE_HASH,
     // Redstone, rails, pressure plates
     BLOCK_TYPE_PLATE,
-    // Door, trapdoor
+    // Door
     BLOCK_TYPE_DOOR,
+    // Trap door
+    BLOCK_TYPE_TRAP_DOOR,
     // Torches
     BLOCK_TYPE_ROD,
     // Water, lava

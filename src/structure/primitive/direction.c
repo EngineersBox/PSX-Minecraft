@@ -1,6 +1,5 @@
 #include "direction.h"
 
-#include "../../logging/logging.h"
 #include "../../math/math_utils.h"
 #include "../../math/vector.h"
 
@@ -36,22 +35,6 @@ const SVECTOR FACE_DIRECTION_NORMALS_WORLD_UNIT[FACE_DIRECTION_COUNT] = {
     [FACE_DIR_BACK] = vec3_i16(0, 0, -ONE),
     [FACE_DIR_FRONT] = vec3_i16(0, 0, ONE)
 };
-const SVECTOR FACE_DIRECTION_RELATIVE_LEFT[FACE_DIRECTION_COUNT] = {
-    [FACE_DIR_DOWN] = vec3_i16(0),
-    [FACE_DIR_UP] = vec3_i16(0),
-    [FACE_DIR_LEFT] = vec3_i16(0, 0, -1),
-    [FACE_DIR_RIGHT] = vec3_i16(0, 0, 1),
-    [FACE_DIR_BACK] = vec3_i16(1, 0, 0),
-    [FACE_DIR_FRONT] = vec3_i16(-1, 0, 0)
-};
-const SVECTOR FACE_DIRECTION_RELATIVE_RIGHT[FACE_DIRECTION_COUNT] = {
-    [FACE_DIR_DOWN] = vec3_i16(0),
-    [FACE_DIR_UP] = vec3_i16(0),
-    [FACE_DIR_LEFT] = vec3_i16(0, 0, 1),
-    [FACE_DIR_RIGHT] = vec3_i16(0, 0, -1),
-    [FACE_DIR_BACK] = vec3_i16(-1, 0, 0),
-    [FACE_DIR_FRONT] = vec3_i16(1, 0, 0)
-};
 
 const INDEX FACE_DIRECTION_INDICES[FACE_DIRECTION_COUNT] = {
     [FACE_DIR_DOWN] = {2, 3, 6, 7},
@@ -63,7 +46,6 @@ const INDEX FACE_DIRECTION_INDICES[FACE_DIRECTION_COUNT] = {
 };
 
 FaceDirection faceDirectionClosestNormal(const VECTOR vec) {
-    // const VECTOR _vec = vec3_i32_normalize(vec);
     const i32 xn = absv(vec.vx);
     const i32 yn = absv(vec.vy);
     const i32 zn = absv(vec.vz);
@@ -75,12 +57,4 @@ FaceDirection faceDirectionClosestNormal(const VECTOR vec) {
         return vec.vz > 0 ? FACE_DIR_FRONT : FACE_DIR_BACK;
     }
     return FACE_DIR_RIGHT;
-}
-
-FaceDirection faceDirectionRelative(UNUSED FaceDirection target_direction,
-                                    UNUSED FaceDirection front_direction,
-                                    UNUSED FaceDirection right_direction,
-                                    UNUSED FaceDirection up_direction) {
-    UNIMPLEMENTED();
-    return 0;
 }

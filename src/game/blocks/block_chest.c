@@ -114,7 +114,7 @@ BlockUpdateResultBitmap ChestBlock_update(VSelf, const VECTOR block_world_pos) {
     }
     if (faceDirectionIsSameAxis(self->block.orientation, other->block.orientation)
         && faceDirectionIsSameAxis(other->block.orientation, other_relative_dir)) {
-        const SVECTOR adjusted_dir = FACE_DIRECTION_RELATIVE_RIGHT[other_relative_dir];
+        const SVECTOR adjusted_dir = FACE_DIRECTION_NORMALS[faceDirectionRelativeRight(other_relative_dir)];
         self->block.orientation = faceDirectionClosestNormal(vec3_as(VECTOR, adjusted_dir));
         other->block.orientation = self->block.orientation;
     } else if (faceDirectionIsSameAxis(self->block.orientation, other_relative_dir)) {
@@ -122,7 +122,7 @@ BlockUpdateResultBitmap ChestBlock_update(VSelf, const VECTOR block_world_pos) {
     } else {
         other->block.orientation = self->block.orientation;
     }
-    if (vec3_equal(other_relative_pos, FACE_DIRECTION_RELATIVE_RIGHT[self->block.orientation])) {
+    if (vec3_equal(other_relative_pos, FACE_DIRECTION_NORMALS[faceDirectionRelativeRight(self->block.orientation)])) {
         self->type = CHEST_TYPE_DOUBLE_LEFT;
         other->type = CHEST_TYPE_DOUBLE_RIGHT;
     } else {
@@ -163,7 +163,7 @@ IItem* ChestBlock_destroy(VSelf,
         case CHEST_TYPE_DOUBLE_LEFT:
             const VECTOR right_pos = vec3_add(
                 block_world_pos,
-                FACE_DIRECTION_RELATIVE_RIGHT[self->block.orientation]
+                FACE_DIRECTION_NORMALS[faceDirectionRelativeRight(self->block.orientation)]
             );
             iblock = worldGetBlock(world, &right_pos);
             block = VCAST_PTR(Block*, iblock);
@@ -174,7 +174,7 @@ IItem* ChestBlock_destroy(VSelf,
         case CHEST_TYPE_DOUBLE_RIGHT:
             const VECTOR left_pos = vec3_add(
                 block_world_pos,
-                FACE_DIRECTION_RELATIVE_LEFT[self->block.orientation]
+                FACE_DIRECTION_NORMALS[faceDirectionRelativeLeft(self->block.orientation)]
             );
             iblock = worldGetBlock(world, &left_pos);
             block = VCAST_PTR(Block*, iblock);
@@ -264,7 +264,7 @@ static bool cursorHandler(ChestBlock* chest,
             }
             const VECTOR right_pos = vec3_add(
                 chest_world_pos,
-                FACE_DIRECTION_RELATIVE_RIGHT[chest->block.orientation]
+                FACE_DIRECTION_NORMALS[faceDirectionRelativeRight(chest->block.orientation)]
             );
             iblock = worldGetBlock(world, &right_pos);
             if (iblock == NULL) {
@@ -296,7 +296,7 @@ static bool cursorHandler(ChestBlock* chest,
             }
             const VECTOR left_pos = vec3_add(
                 chest_world_pos,
-                FACE_DIRECTION_RELATIVE_LEFT[chest->block.orientation]
+                FACE_DIRECTION_NORMALS[faceDirectionRelativeLeft(chest->block.orientation)]
             );
             iblock = worldGetBlock(world, &left_pos);
             if (iblock == NULL) {
@@ -435,7 +435,7 @@ void chestBlockRenderUI(RenderContext* ctx, Transforms* transforms) {
             left = chest;
             const VECTOR right_pos = vec3_add(
                 chest_world_pos,
-                FACE_DIRECTION_RELATIVE_RIGHT[chest->block.orientation]
+                FACE_DIRECTION_NORMALS[faceDirectionRelativeRight(chest->block.orientation)]
             );
             iblock = worldGetBlock(world, &right_pos);
             right = VCAST_PTR(ChestBlock*, iblock);
@@ -443,7 +443,7 @@ void chestBlockRenderUI(RenderContext* ctx, Transforms* transforms) {
         case CHEST_TYPE_DOUBLE_RIGHT:
             const VECTOR left_pos = vec3_add(
                 chest_world_pos,
-                FACE_DIRECTION_RELATIVE_LEFT[chest->block.orientation]
+                FACE_DIRECTION_NORMALS[faceDirectionRelativeLeft(chest->block.orientation)]
             );
             iblock = worldGetBlock(world, &left_pos);
             left = VCAST_PTR(ChestBlock*, iblock);

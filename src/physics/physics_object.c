@@ -8,6 +8,8 @@
 #include "../util/interface99_extensions.h"
 #include "../game/blocks/blocks.h"
 #include "../logging/logging.h"
+#include "aabb.h"
+#include "psxgte.h"
 
 // Forward declaration
 IBlock* worldGetBlock(const World* world, const VECTOR* position);
@@ -162,7 +164,49 @@ void IPhysicsObject_moveWithHeading(VSelf,
     velocity->vz = absMinBound(fixedMul(velocity->vz, scaling), MINIMUM_VELOCITY, 0);
 }
 
-cvector(AABB) getCollidingAABBs(const World* world, const AABB* aabb) {
+typedef void (*BlockInteractionTester)(const Block* block,
+                                       const VECTOR position, // [0, ONE_BLOCK)
+                                       const AABB* player_aabb,
+                                       cvector(AABB)* out_aabbs);
+
+void solidBlockInteractionTester(UNUSED const Block* block,
+                                 const VECTOR position,
+                                 const AABB* player_aabb,
+                                 cvector(AABB)* out_aabbs) {
+    const AABB block_aabb = (AABB) {
+        .min = position,
+        .max = vec3_const_add(position, ONE_BLOCK)
+    };
+    if (!aabbIntersects(player_aabb, &block_aabb)) {
+        return;
+    }
+    cvector_push_back_safe(out_aabbs, block_aabb);
+}
+
+void stairBlockInteractionTester(UNUSED const Block* block,
+                                 const VECTOR position,
+                                 const AABB* player_aabb,
+                                 cvector(AABB)* out_aabbs) {
+    UNIMPLEMENTED();
+}
+
+const BlockInteractionTester BLOCK_TYPE_INTERACTION_TESTERS[BLOCK_TYPE_COUNT] = {
+    [BLOCK_TYPE_EMPTY]=NULL,
+    [BLOCK_TYPE_SOLID]=solidBlockInteractionTester,
+    [BLOCK_TYPE_STAIR]=stairBlockInteractionTester,
+    // TODO: Implement the rest of these
+    [BLOCK_TYPE_SLAB]=NULL,
+    [BLOCK_TYPE_FENCE]=NULL,
+    [BLOCK_TYPE_CROSS]=NULL,
+    [BLOCK_TYPE_HASH]=NULL,
+    [BLOCK_TYPE_PLATE]=NULL,
+    [BLOCK_TYPE_DOOR]=NULL,
+    [BLOCK_TYPE_TRAP_DOOR]=NULL,
+    [BLOCK_TYPE_ROD]=NULL,
+    [BLOCK_TYPE_LIQUID]=NULL,
+};
+
+static cvector(AABB) getCollidingAABBs(const World* world, const AABB* aabb) {
     cvector(AABB) collided_aabbs = NULL;
     cvector_init(collided_aabbs, 0, NULL);
     const i32 min_x = fixedFloor(aabb->min.vx, ONE_BLOCK) / ONE_BLOCK;
@@ -187,18 +231,14 @@ cvector(AABB) getCollidingAABBs(const World* world, const AABB* aabb) {
                 if (blockGetType(block->id) == BLOCK_TYPE_EMPTY) {
                     continue;
                 }
-                const AABB block_aabb = (AABB) {
-                    .min = vec3_const_mul(position, ONE_BLOCK),
-                    .max = vec3_i32(
-                        (x + 1) * ONE_BLOCK,
-                        (y + 1) * ONE_BLOCK,
-                        (z + 1) * ONE_BLOCK
-                    )
-                };
-                if (!aabbIntersects(aabb, &block_aabb)) {
-                    continue;
-                }
-                cvector_push_back(collided_aabbs, block_aabb);
+                const BlockInteractionTester tester = BLOCK_TYPE_INTERACTION_TESTERS[blockGetType(block->id)];
+                if (tester == NULL) continue;
+                tester(
+                    block,
+                    vec3_const_mul(position, ONE_BLOCK),
+                    aabb,
+                    &collided_aabbs
+                );
             }
         }
     }

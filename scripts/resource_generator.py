@@ -161,6 +161,8 @@ def main():
             "BLOCK_TYPE_CROSS",
             "BLOCK_TYPE_HASH",
             "BLOCK_TYPE_PLATE",
+            "BLOCK_TYPE_DOOR",
+            "BLOCK_TYPE_TRAP_DOOR",
             "BLOCK_TYPE_ROD",
             "BLOCK_TYPE_LIQUID"
         ],

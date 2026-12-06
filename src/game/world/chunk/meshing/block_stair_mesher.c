@@ -24,7 +24,7 @@ INLINE static void meshTop(Chunk* chunk,
     fixedi32 upper_w, lower_w;
     fixedi32 upper_h, lower_h;
     TextureAttributes upper_attributes, lower_attributes;
-    if (rotation_index > 1) {
+    if (rotation_index <= 1) {
         // Split vertically
         upper_x = x * BLOCK_SIZE + (flip_sides * (BLOCK_SIZE >> 1));
         lower_x = x * BLOCK_SIZE + (!flip_sides * (BLOCK_SIZE >> 1));
@@ -54,14 +54,14 @@ INLINE static void meshTop(Chunk* chunk,
         upper_h = lower_h = BLOCK_SIZE >> 1;
         upper_attributes = (TextureAttributes) {
             .u = attribute->u,
-            .v = attribute->v + flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
+            .v = attribute->v,// + flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
             .w = BLOCK_TEXTURE_SIZE,
             .h = BLOCK_TEXTURE_SIZE >> 1,
             .tint = attribute->tint
         };
         lower_attributes = (TextureAttributes) {
             .u = attribute->u,
-            .v = attribute->v + !flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
+            .v = attribute->v,// + !flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
             .w = BLOCK_TEXTURE_SIZE,
             .h = BLOCK_TEXTURE_SIZE >> 1,
             .tint = attribute->tint
@@ -129,7 +129,7 @@ INLINE static void meshTop(Chunk* chunk,
     );
 }
 
-INLINE static void meshLeft(Chunk* chunk,
+INLINE static void meshRight(Chunk* chunk,
                             const PlaneMeshingDataKey* data,
                             const Texture* texture_override,
                             const TextureAttributes* texture_attributes_override,
@@ -155,7 +155,7 @@ INLINE static void meshLeft(Chunk* chunk,
         data->axis,
         0,
         x * BLOCK_SIZE,
-        y * BLOCK_SIZE,
+        (y * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
         BLOCK_SIZE >> 1,
         BLOCK_SIZE >> 1
     );
@@ -195,7 +195,7 @@ INLINE static void meshLeft(Chunk* chunk,
         data->axis,
         0,
         x * BLOCK_SIZE,
-        (y * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
+        y * BLOCK_SIZE,
         BLOCK_SIZE,
         BLOCK_SIZE >> 1
     );
@@ -207,7 +207,7 @@ INLINE static void meshLeft(Chunk* chunk,
     );
 }
 
-INLINE static void meshRight(Chunk* chunk,
+INLINE static void meshLeft(Chunk* chunk,
                              const PlaneMeshingDataKey* data,
                              const Texture* texture_override,
                              const TextureAttributes* texture_attributes_override,
@@ -243,7 +243,7 @@ INLINE static void meshRight(Chunk* chunk,
         data->axis,
         0,
         (x * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
-        y * BLOCK_SIZE,
+        (y * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
         BLOCK_SIZE >> 1,
         BLOCK_SIZE >> 1
     );
@@ -283,7 +283,7 @@ INLINE static void meshRight(Chunk* chunk,
         data->axis,
         0,
         x * BLOCK_SIZE,
-        (y * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
+        y * BLOCK_SIZE,
         BLOCK_SIZE,
         BLOCK_SIZE >> 1
     );
@@ -320,7 +320,7 @@ INLINE static void meshFront(Chunk* chunk,
         data->axis,
         BLOCK_SIZE >> 1,
         x * BLOCK_SIZE,
-        y * BLOCK_SIZE,
+        (y * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
         BLOCK_SIZE,
         BLOCK_SIZE >> 1
     );
@@ -359,8 +359,8 @@ INLINE static void meshFront(Chunk* chunk,
         data->face,
         data->axis,
         0,
+        x * BLOCK_SIZE,
         y * BLOCK_SIZE,
-        (x * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
         BLOCK_SIZE,
         BLOCK_SIZE >> 1
     );
@@ -380,7 +380,6 @@ void meshBlockTypeStair(Chunk* chunk,
                         const u32 y,
                         UNUSED const u32 w,
                         UNUSED const u32 h) {
-    const u8 rotation_index = data->block->orientation - FACE_DIR_LEFT;
     switch (data->face) {
         case FACE_DIR_DOWN:
             meshBlockTypeSolid(
@@ -395,36 +394,36 @@ void meshBlockTypeStair(Chunk* chunk,
             );
 			return;
         case FACE_DIR_UP:
-            meshTop(chunk, data, texture_override, texture_attributes_override, x, y, rotation_index);
-			return;
-        default:
-            // Everything else is based on relative orientation
-            break;
-    }
-    const u8 relative_face = FACE_DIR_LEFT + ((data->face - FACE_DIR_LEFT + rotation_index) % 4);
-    switch (relative_face) {
-        case FACE_DIR_LEFT:
-            meshLeft(chunk, data, texture_override, texture_attributes_override, x, y);
-			break;
-        case FACE_DIR_RIGHT:
-            meshRight(chunk, data, texture_override, texture_attributes_override, x, y);
-			break;
-        case FACE_DIR_BACK:
-            meshBlockTypeSolid(
+            meshTop(
                 chunk,
                 data,
                 texture_override,
                 texture_attributes_override,
                 x,
                 y,
-                1,
-                1
+                data->block->orientation - FACE_DIR_LEFT
             );
-            break;
-        case FACE_DIR_FRONT:
-            meshFront(chunk, data, texture_override, texture_attributes_override, x, y);
-			break;
+			return;
         default:
-            errorAbort("[block_stair_mesher.c] Invalid orientation: %d\n", relative_face);
+            // Everything else is based on relative orientation
+            break;
+    }
+    if (data->face == data->block->orientation) {
+        meshFront(chunk, data, texture_override, texture_attributes_override, x, y);
+    } else if (data->face == faceDirectionRelativeLeft(data->block->orientation)) {
+        meshLeft(chunk, data, texture_override, texture_attributes_override, x, y);
+    } else if (data->face == faceDirectionRelativeRight(data->block->orientation)) {
+        meshRight(chunk, data, texture_override, texture_attributes_override, x, y);
+    } else if (data->face == faceDirectionOpposing(data->block->orientation)) {
+        meshBlockTypeSolid(
+            chunk,
+            data,
+            texture_override,
+            texture_attributes_override,
+            x,
+            y,
+            1,
+            1
+        );
     }
 }
