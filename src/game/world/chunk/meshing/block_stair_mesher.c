@@ -25,7 +25,7 @@ INLINE static void meshTop(Chunk* chunk,
     fixedi32 upper_h, lower_h;
     TextureAttributes upper_attributes, lower_attributes;
     if (rotation_index <= 1) {
-        // Split vertically
+        // Split on X axis
         upper_x = x * BLOCK_SIZE + (flip_sides * (BLOCK_SIZE >> 1));
         lower_x = x * BLOCK_SIZE + (!flip_sides * (BLOCK_SIZE >> 1));
         upper_y = lower_y = y * BLOCK_SIZE;
@@ -46,7 +46,7 @@ INLINE static void meshTop(Chunk* chunk,
             .tint = attribute->tint
         };
     } else {
-        // Split horizontally
+        // Split on Z axis
         upper_x = lower_x = x * BLOCK_SIZE;
         upper_y = y * BLOCK_SIZE + (flip_sides * (BLOCK_SIZE >> 1));
         lower_y = y * BLOCK_SIZE + (!flip_sides * (BLOCK_SIZE >> 1));
