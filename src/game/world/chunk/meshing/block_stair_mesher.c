@@ -54,14 +54,14 @@ INLINE static void meshTop(Chunk* chunk,
         upper_h = lower_h = BLOCK_SIZE >> 1;
         upper_attributes = (TextureAttributes) {
             .u = attribute->u,
-            .v = attribute->v,// + flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
+            .v = attribute->v + flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
             .w = BLOCK_TEXTURE_SIZE,
             .h = BLOCK_TEXTURE_SIZE >> 1,
             .tint = attribute->tint
         };
         lower_attributes = (TextureAttributes) {
             .u = attribute->u,
-            .v = attribute->v,// + !flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
+            .v = attribute->v + !flip_sides * (BLOCK_TEXTURE_SIZE >> 1),
             .w = BLOCK_TEXTURE_SIZE,
             .h = BLOCK_TEXTURE_SIZE >> 1,
             .tint = attribute->tint
