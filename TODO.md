@@ -126,6 +126,8 @@
 * [X] Generalised chunk block updates, including skylight, blocklight and block state updates
 * [X] Add stack sizes to recipe ingredients in schema and support field generation in script
 * [X] Retrieve face attributes based on block orientation during meshing
+* [X] Support more general mesh generation based on block types including multiple normals
+* [X] Handle non-uniform block models when generating meshes (i.e. stairs)
 * [ ] World management menu
 * [ ] Create world menu
 * [ ] Options menu
@@ -135,11 +137,9 @@
 * [ ] Sub-block intersection tests for raycast to handling interacting with blocks like doors and piston heads
 * [ ] If we are breaking a block on the boundary of chunks, we should pass the breaking context to both the target and neighbouring chunk in order for the mesh generation to account for the missing faces on the chunk boundary.
 * [ ] Add support in chunk provider for providing a list of named stages for chunk loading (e.g. gen terrain, prop lighting, construct mesh), then use these for dynamically loading chunks as well as normal world initialisation.
-* [X] Support more general mesh generation based on block types including multiple normals
 * [ ] Block light should have a slight tint towards red for a warmer colour.
 * [ ] Support smooth lighting by optionally switching to an alternate `ChunkMesh` render handler that uses `POLY_GT4`. Vertex colours should be calculated by querying the light level for each vertex (with some adjustment for direction since left to right is not the same as right to left when getting lighting values).
 * [ ] Sound for rain as inside/outside variant should be based on whether player is below the top block in the heightmap. More specifically within a chunk that is at or below the top and within a some distance from nearest exposed (to top) blocks.
-* [X] Handle non-uniform block models when generating meshes (i.e. stairs)
 * [ ] Merge faces of non-solid block models with identical orientation
 * [ ] Polygon subdivision (polygons of minimum size, i.e. block size) for the mesh of the chunk that the player resides within
 * [ ] Change lighting direction for both in-world blocks and in-inventory blocks to match actual MC directional lighting
