@@ -63,6 +63,8 @@ typedef enum BlockType {
     BLOCK_TYPE_LIQUID
 } BlockType;
 
+#define blockTypeHasPartialLightPropagation(block_type) ((block_type) >= BLOCK_TYPE_STAIR)
+
 typedef struct BlockAttributes {
     // Higher = more slip
     u16 slipperiness;

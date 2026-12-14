@@ -12,12 +12,13 @@ INLINE static void meshTop(Chunk* chunk,
                            const Texture* texture_override,
                            const TextureAttributes* texture_attributes_override,
                            const u32 x,
-                           const u32 y,
-                           const u8 rotation_index) { // 0: LEFT, 1: RIGHT, 2: BACK, 3: FRONT
+                           const u32 y) { 
     TextureAttributes* attribute = &attributes[data->face];
     *attribute = texture_attributes_override != NULL
         ? texture_attributes_override[data->face]
         : blockGetFaceAttributes(data->block->id, data->block->metadata_id)[data->face];
+    // 0: LEFT, 1: RIGHT, 2: BACK, 3: FRONT
+    const u8 rotation_index = data->block->orientation - FACE_DIR_LEFT;
     const bool flip_sides = (rotation_index & 0b01) == 0;
     fixedi32 upper_x, lower_x;
     fixedi32 upper_y, lower_y;
@@ -75,8 +76,8 @@ INLINE static void meshTop(Chunk* chunk,
     MeshPrimitive* primitive = createPrimitive(
         &chunk->mesh,
         data,
-        1,
-        1,
+        0,
+        0,
         texture_override,
         attributes 
     );
@@ -105,8 +106,8 @@ INLINE static void meshTop(Chunk* chunk,
     primitive = createPrimitive(
         &chunk->mesh,
         data,
-        1,
-        1,
+        0,
+        0,
         texture_override,
         attributes
     );
@@ -143,8 +144,8 @@ INLINE static void meshRight(Chunk* chunk,
     MeshPrimitive* primitive = createPrimitive(
         &chunk->mesh,
         data,
-        1,
-        1,
+        0,
+        0,
         texture_override,
         texture_attributes_override
     );
@@ -183,8 +184,8 @@ INLINE static void meshRight(Chunk* chunk,
     primitive = createPrimitive(
         &chunk->mesh,
         data,
-        1,
-        1,
+        0,
+        0,
         texture_override,
         attributes
     );
@@ -231,8 +232,8 @@ INLINE static void meshLeft(Chunk* chunk,
     MeshPrimitive* primitive = createPrimitive(
         &chunk->mesh,
         data,
-        1,
-        1,
+        0,
+        0,
         texture_override,
         attributes 
     );
@@ -271,8 +272,8 @@ INLINE static void meshLeft(Chunk* chunk,
     primitive = createPrimitive(
         &chunk->mesh,
         data,
-        1,
-        1,
+        0,
+        0,
         texture_override,
         attributes
     );
@@ -308,8 +309,8 @@ INLINE static void meshFront(Chunk* chunk,
     MeshPrimitive* primitive = createPrimitive(
         &chunk->mesh,
         data,
-        1,
-        1,
+        0,
+        0,
         texture_override,
         texture_attributes_override
     );
@@ -348,8 +349,8 @@ INLINE static void meshFront(Chunk* chunk,
     primitive = createPrimitive(
         &chunk->mesh,
         data,
-        1,
-        1,
+        0,
+        0,
         texture_override,
         attributes
     );
@@ -400,8 +401,7 @@ void meshBlockTypeStair(Chunk* chunk,
                 texture_override,
                 texture_attributes_override,
                 x,
-                y,
-                data->block->orientation - FACE_DIR_LEFT
+                y
             );
 			return;
         default:

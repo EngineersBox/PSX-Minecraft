@@ -26,8 +26,8 @@ typedef void (*MeshingFn)(Chunk* chunk,
 
 MeshPrimitive* createPrimitive(ChunkMesh* mesh,
                                const PlaneMeshingDataKey* data,
-                               const u32 width,
-                               const u32 height,
+                               const u32 width, // Set to 0 to use attribute width
+                               const u32 height, // Set to 0 to use attribute width
                                const Texture* texture_override,
                                const TextureAttributes texture_attributes_override[FACE_DIRECTION_COUNT]);
 

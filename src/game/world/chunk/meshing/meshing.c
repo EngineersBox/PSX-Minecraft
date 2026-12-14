@@ -37,8 +37,8 @@ MeshPrimitive* createPrimitive(ChunkMesh* mesh,
         : &blockGetFaceAttributes(data->block->id, data->block->metadata_id)[data->face];
     primitive->tu0 = attributes->u;
     primitive->tv0 = attributes->v;
-    primitive->tu1 = BLOCK_TEXTURE_SIZE * width;
-    primitive->tv1 = BLOCK_TEXTURE_SIZE * height;
+    primitive->tu1 = width == 0 ? attributes->w : BLOCK_TEXTURE_SIZE * width;
+    primitive->tv1 = height == 0 ? attributes->h : BLOCK_TEXTURE_SIZE * height;
     // NOTE: cd field is used as a marker to determine if a custom tint exists or not
     const CVECTOR tint = attributes->tint.cd
         ? attributes->tint

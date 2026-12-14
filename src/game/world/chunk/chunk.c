@@ -197,7 +197,15 @@ void chunkPropagateLightmap(Chunk* chunk, ChunkGenerationContext* gen_ctx) {
             for (i32 y = CHUNK_SIZE - 1; y >= sunlight_col_end; y--) {
                 const VECTOR position = vec3_i32(x, y, z);
                 // Left, right, back, front
+                const IBlock* current_iblock = chunkGetBlockVec(chunk, &position);
+                if (current_iblock == NULL) {
+                    continue;
+                }
+                const Block* current_block = VCAST_PTR(Block*, current_iblock);
                 for (FaceDirection face_dir = FACE_DIR_LEFT; face_dir <= FACE_DIR_FRONT; face_dir++) {
+                    if (blockIsFaceOpaque(current_block, face_dir)) {
+                        continue;
+                    }
                     const VECTOR face_position = vec3_add(
                         vec3_i32(x, y, z),
                         FACE_DIRECTION_NORMALS_WORLD[face_dir]
@@ -235,7 +243,7 @@ void chunkPropagateLightmap(Chunk* chunk, ChunkGenerationContext* gen_ctx) {
                         chunkSetLightValue(
                             chunk,
                             &position,
-                            15,
+                            LIGHT_LEVEL_MAX,
                             LIGHT_TYPE_SKY
                         );
                         break;
@@ -362,7 +370,8 @@ static void applyItemWorldState(const Chunk* chunk,
 }
 
 static LightLevel inferSunlightValueFromNeighbours(const Chunk* chunk,
-                                                   const VECTOR* position) {
+                                                   const VECTOR* position,
+                                                   const Block* new_block) {
     ChunkBlockPosition cb_pos = (ChunkBlockPosition) {
         .chunk = chunk->position,
         .block = vec3_i32(0)
@@ -370,18 +379,28 @@ static LightLevel inferSunlightValueFromNeighbours(const Chunk* chunk,
     LightLevel current_max = 0;
     #pragma GCC unroll 6
     for (FaceDirection face_dir = FACE_DIR_DOWN; face_dir <= FACE_DIR_FRONT; face_dir++) {
+        if (blockIsFaceOpaque(new_block, face_dir)) {
+            continue;
+        }
         cb_pos.block = vec3_add(
             *position,
             FACE_DIRECTION_NORMALS_WORLD[face_dir]
         );
         const VECTOR world_pos = chunkBlockToWorldPosition(&cb_pos, CHUNK_SIZE);
+        const IBlock* iblock = chunkGetBlockVec(chunk, &cb_pos.block);
+        if (iblock == NULL) continue;
+        const Block* block = VCAST_PTR(Block*, iblock);
+        if (!blockCanPropagateSunlight(block->id)
+            || blockIsFaceOpaque(block, faceDirectionOpposing(face_dir))) {
+            continue;
+        }
         const LightLevel neighbour_light_level = worldGetLightType(
             chunk->world,
             &world_pos,
             LIGHT_TYPE_SKY
         );
-        if (face_dir == FACE_DIR_UP && neighbour_light_level == 15) {
-            return 15;
+        if (face_dir == FACE_DIR_UP && neighbour_light_level == LIGHT_LEVEL_MAX) {
+            return LIGHT_LEVEL_MAX;
         }
         current_max = max(current_max, neighbour_light_level);
     }
@@ -447,10 +466,19 @@ static int modifyVoxel0(Chunk* chunk,
             LIGHT_TYPE_BLOCK
         );
     }
+    
     if (blockCanPropagateSunlight(new_block->id)) {
+        if (blockTypeHasPartialLightPropagation(blockGetType(new_block->id))) {
+            chunkRemoveLightValue(
+                chunk,
+                position,
+                LIGHT_TYPE_SKY
+            );
+        }
         const LightLevel new_light_level = inferSunlightValueFromNeighbours(
             chunk,
-            position
+            position,
+            new_block
         );
         chunkSetLightValue(
             chunk,
@@ -946,7 +974,18 @@ void chunkUpdateAddBlockLight(Chunk* chunk,
             CHUNK_SIZE
         )
     );
+    const IBlock* current_iblock = worldGetBlock(
+        current_chunk->world,
+        &world_pos
+    );
+    if (current_iblock == NULL) {
+        return;
+    }
+    const Block* current_block = VCAST_PTR(Block*, current_iblock);
     for (FaceDirection face_dir = FACE_DIR_DOWN; face_dir <= FACE_DIR_FRONT; face_dir++) {
+        if (block_light < LIGHT_LEVEL_MAX && blockIsFaceOpaque(current_block, face_dir)) {
+            continue;
+        }
         const VECTOR query_pos = vec3_add(
             world_pos,
             FACE_DIRECTION_NORMALS_WORLD[face_dir]
@@ -999,7 +1038,18 @@ void chunkUpdateAddSkylight(Chunk* chunk, const BlockUpdate* update) {
             CHUNK_SIZE
         )
     );
+    const IBlock* current_iblock = worldGetBlock(
+        current_chunk->world,
+        &world_pos
+    );
+    if (current_iblock == NULL) {
+        return;
+    }
+    const Block* current_block = VCAST_PTR(Block*, current_iblock);
     for (FaceDirection face_dir = FACE_DIR_DOWN; face_dir <= FACE_DIR_UP; face_dir++) {
+        if (blockIsFaceOpaque(current_block, face_dir)) {
+            continue;
+        }
         const VECTOR query_pos = vec3_add(
             world_pos,
             FACE_DIRECTION_NORMALS_WORLD[face_dir]
@@ -1040,6 +1090,9 @@ void chunkUpdateAddSkylight(Chunk* chunk, const BlockUpdate* update) {
         }
     }
     for (FaceDirection face_dir = FACE_DIR_LEFT; face_dir <= FACE_DIR_FRONT; face_dir++) {
+        if (blockIsFaceOpaque(current_block, face_dir)) {
+            continue;
+        }
         const VECTOR query_pos = vec3_add(
             world_pos,
             FACE_DIRECTION_NORMALS_WORLD[face_dir]
@@ -1090,7 +1143,18 @@ void chunkUpdateRemoveBlockLight(Chunk* chunk,
             CHUNK_SIZE
         )
     );
+    const IBlock* current_iblock = worldGetBlock(
+        current_chunk->world,
+        &world_pos
+    );
+    if (current_iblock == NULL) {
+        return;
+    }
+    const Block* current_block = VCAST_PTR(Block*, current_iblock);
     for (FaceDirection face_dir = FACE_DIR_DOWN; face_dir <= FACE_DIR_FRONT; face_dir++) {
+        if (blockIsFaceOpaque(current_block, face_dir)) {
+            continue;
+        }
         const VECTOR query_pos = vec3_add(
             world_pos,
             FACE_DIRECTION_NORMALS_WORLD[face_dir]
@@ -1150,9 +1214,17 @@ void chunkUpdateRemoveSkylight(Chunk* chunk,
             CHUNK_SIZE
         )
     );
-    const LightLevel skylight = update->old_skylight_value;
+    const IBlock* current_iblock = worldGetBlock(
+        current_chunk->world,
+        &world_pos
+    );
+    if (current_iblock == NULL) {
+        return;
+    }
+    const Block* current_block = VCAST_PTR(Block*, current_iblock);
+    const LightLevel old_skylight = update->old_skylight_value;
     for (FaceDirection face_dir = FACE_DIR_DOWN; face_dir <= FACE_DIR_UP; face_dir++) {
-        if (face_dir == FACE_DIR_UP && skylight == 15) {
+        if (face_dir == FACE_DIR_UP && old_skylight == LIGHT_LEVEL_MAX) {
             // Remove sunlight column below if the current level
             // is maxed, implying direct sunlight. Otherwise
             // perform the normal logic for removing light
@@ -1181,14 +1253,14 @@ void chunkUpdateRemoveSkylight(Chunk* chunk,
             &query_pos,
             LIGHT_TYPE_SKY
         );
-        if ((skylight == 15 && neighbour_level == 15)
-            || (neighbour_level != 0 && neighbour_level < skylight)) {
+        if ((old_skylight == LIGHT_LEVEL_MAX && neighbour_level == LIGHT_LEVEL_MAX)
+            || (neighbour_level != 0 && neighbour_level < old_skylight)) {
             worldRemoveLightType(
                 current_chunk->world,
                 &query_pos,
                 LIGHT_TYPE_SKY
             );
-        } else if (skylight != 15 && neighbour_level >= skylight) {
+        } else if (old_skylight != LIGHT_LEVEL_MAX && neighbour_level >= old_skylight) {
             worldSetLightValue(
                 current_chunk->world,
                 &query_pos,
@@ -1198,6 +1270,9 @@ void chunkUpdateRemoveSkylight(Chunk* chunk,
         }
     }
     for (FaceDirection face_dir = FACE_DIR_LEFT; face_dir <= FACE_DIR_FRONT; face_dir++) {
+        if (blockIsFaceOpaque(current_block, face_dir)) {
+            continue;
+        }
         const VECTOR query_pos = vec3_add(
             world_pos,
             FACE_DIRECTION_NORMALS_WORLD[face_dir]
@@ -1221,13 +1296,13 @@ void chunkUpdateRemoveSkylight(Chunk* chunk,
             &query_pos,
             LIGHT_TYPE_SKY
         );
-        if (neighbour_level != 0 && neighbour_level < skylight) {
+        if (neighbour_level != 0 && neighbour_level < old_skylight) {
             worldRemoveLightType(
                 current_chunk->world,
                 &query_pos,
                 LIGHT_TYPE_SKY
             );
-        } else if (neighbour_level >= skylight) {
+        } else if (neighbour_level >= old_skylight) {
             worldSetLightValue(
                 current_chunk->world,
                 &query_pos,

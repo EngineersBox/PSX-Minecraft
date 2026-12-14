@@ -15,6 +15,8 @@ DEFN_BLOCK_CONSTRUCTOR(woodenStairs);
     .tool_type = TOOL_TYPE_AXE, \
     .tool_material = ITEM_MATERIAL_WOOD, \
     .can_harvest = toolTypeBitset(0,0,1,0,0,0), \
+    .propagates_sunlight = true, \
+    .propagates_blocklight = true, \
     .face_attributes = WOODEN_STAIRS_FACE_ATTRIBUTES, \
     .name = "wooden_stairs", \
 )
