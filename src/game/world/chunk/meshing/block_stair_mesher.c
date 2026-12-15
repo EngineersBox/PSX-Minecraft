@@ -3,7 +3,6 @@
 #include "meshing.h"
 #include "block_solid_mesher.h"
 #include "../../../blocks/blocks.h"
-#include "../../../../logging/logging.h"
 
 static TextureAttributes attributes[FACE_DIRECTION_COUNT] = {0};
 

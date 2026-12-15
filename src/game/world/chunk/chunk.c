@@ -172,7 +172,7 @@ void chunkGenerateLightmap(Chunk* chunk, ChunkGenerationContext* gen_ctx) {
                     // NOTE: We are at the top so long as there is at least
                     // one air block at the top of the chunk (for now). In
                     // future this will be based on whether the chunk Y range
-                    // is within the heighmap for this column of chunks.
+                    // is within the heightmap for this column of chunks.
                     is_top &= y == CHUNK_SIZE - 1;
                     break;
                 }
