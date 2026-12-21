@@ -37,7 +37,7 @@ void renderUsageGraph(RenderContext* ctx,
             0xff - increment,
             0
         );
-        lineG2Render(line, 0, ctx);
+        lineG2Render(line, 1, ctx);
     }
 }
 
@@ -57,6 +57,7 @@ void debugDrawPacketBufferUsageGraph(RenderContext* ctx, const u16 base_screen_x
     static int sampledPB = 0;
     if (sampledPB < SAMPLE_RATE) {
         sampledPB++;
+        renderUsageGraph(ctx, &packet_buffer_usage, base_screen_x, base_screen_y);
         renderBlackBackground(
             ctx,
             base_screen_x,
@@ -64,7 +65,6 @@ void debugDrawPacketBufferUsageGraph(RenderContext* ctx, const u16 base_screen_x
             SAMPLE_WINDOW_SIZE,
             SAMPLE_MAX_VALUE
         );
-        renderUsageGraph(ctx, &packet_buffer_usage, base_screen_x, base_screen_y);
         return;
     }
     sampledPB = 0;
@@ -72,6 +72,7 @@ void debugDrawPacketBufferUsageGraph(RenderContext* ctx, const u16 base_screen_x
     used /= sizeof(char);
     used /= PB_DATA_POINT_PER_PIXEL;
     circularBufferPush(&packet_buffer_usage, used);
+    renderUsageGraph(ctx, &packet_buffer_usage, base_screen_x, base_screen_y);
     renderBlackBackground(
         ctx,
         base_screen_x,
@@ -79,5 +80,4 @@ void debugDrawPacketBufferUsageGraph(RenderContext* ctx, const u16 base_screen_x
         SAMPLE_WINDOW_SIZE,
         SAMPLE_MAX_VALUE
     );
-    renderUsageGraph(ctx, &packet_buffer_usage, base_screen_x, base_screen_y);
 }
