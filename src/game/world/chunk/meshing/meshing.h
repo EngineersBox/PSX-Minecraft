@@ -7,10 +7,16 @@
 #include "../chunk_structure.h"
 #include "../chunk_mesh.h"
 
-#define nextRenderAttribute(mesh, attribute_field, index_field, count_field) ({ \
-        cvector_push_back((mesh)->attribute_field, (SVECTOR){0}); \
-        primitive->index_field = (mesh)->count_field; \
-        (&cvector_begin((mesh)->attribute_field)[(mesh)->count_field++]); \
+#define currentRenderAttribute(primitive, mesh, attribute_field, index_field, count_field) ({ \
+    (primitive)->index_field = (mesh)->count_field; \
+    (&cvector_begin((mesh)->attribute_field)[(mesh)->count_field]); \
+})
+
+#define nextRenderAttribute(primitive, mesh, attribute_field, index_field, count_field) ({ \
+    cvector_push_back((mesh)->attribute_field, (SVECTOR){0}); \
+    __typeof__((mesh)->attribute_field) __ptr = currentRenderAttribute(primitive, mesh, attribute_field, index_field, count_field); \
+    (mesh)->count_field++; \
+    __ptr; \
 })
 
 extern const INDEX QUAD_INDICES[FACE_DIRECTION_COUNT];
@@ -53,6 +59,7 @@ void createVertices(Chunk* chunk,
 void createNormal(ChunkMesh* mesh,
                   MeshPrimitive* primitive,
                   const Block* block,
-                  const FaceDirection face_dir);
+                  const FaceDirection face_dir,
+                  const bool use_last_normal);
 
 #endif // _GAME_WORLD_CHUNK_MESHING__MESHING_H_

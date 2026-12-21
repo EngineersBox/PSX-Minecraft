@@ -33,6 +33,7 @@ void meshBlockTypeSolid(Chunk* chunk,
         &chunk->mesh,
         primitive,
         data->block,
-        data->face
+        data->face,
+        false
     );
 }

@@ -95,7 +95,8 @@ INLINE static void meshTop(Chunk* chunk,
         &chunk->mesh,
         primitive,
         data->block,
-        data->face
+        data->face,
+        false
     );
     // NOTE: Top (front half lower):
     //       +---+
@@ -125,7 +126,8 @@ INLINE static void meshTop(Chunk* chunk,
         &chunk->mesh,
         primitive,
         data->block,
-        data->face
+        data->face,
+        true
     );
 }
 
@@ -163,7 +165,8 @@ INLINE static void meshRight(Chunk* chunk,
         &chunk->mesh,
         primitive,
         data->block,
-        data->face
+        data->face,
+        false
     );
     // NOTE: Lower:
     //       +---+
@@ -203,7 +206,8 @@ INLINE static void meshRight(Chunk* chunk,
         &chunk->mesh,
         primitive,
         data->block,
-        data->face
+        data->face,
+        true
     );
 }
 
@@ -251,7 +255,8 @@ INLINE static void meshLeft(Chunk* chunk,
         &chunk->mesh,
         primitive,
         data->block,
-        data->face
+        data->face,
+        false
     );
     // NOTE: Lower:
     //       +---+
@@ -291,7 +296,8 @@ INLINE static void meshLeft(Chunk* chunk,
         &chunk->mesh,
         primitive,
         data->block,
-        data->face
+        data->face,
+        true
     );
 }
 
@@ -328,7 +334,8 @@ INLINE static void meshFront(Chunk* chunk,
         &chunk->mesh,
         primitive,
         data->block,
-        data->face
+        data->face,
+        false
     );
     // NOTE: Lower face (front half lower):
     //       +---+
@@ -368,7 +375,8 @@ INLINE static void meshFront(Chunk* chunk,
         &chunk->mesh,
         primitive,
         data->block,
-        data->face
+        data->face,
+        true
     );
 }
 

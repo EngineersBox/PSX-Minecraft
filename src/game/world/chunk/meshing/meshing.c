@@ -111,7 +111,7 @@ void createVertices(Chunk* chunk,
     };
 #undef _createVertex
     const INDEX indices = QUAD_INDICES[face_dir];
-#define bindVertex(v) *nextRenderAttribute(mesh, p_verts, v, n_verts) = vertices[indices.v]
+#define bindVertex(v) *nextRenderAttribute(primitive, mesh, p_verts, v, n_verts) = vertices[indices.v]
     bindVertex(v0);
     bindVertex(v1);
     bindVertex(v2);
@@ -122,12 +122,18 @@ void createVertices(Chunk* chunk,
 void createNormal(ChunkMesh* mesh,
                   MeshPrimitive* primitive,
                   const Block* block,
-                  const FaceDirection face_dir) {
+                  const FaceDirection face_dir,
+                  const bool use_last_normal) {
     // TODO: When  supporting general block models based on the type
     //       this will need to generate potentially multiple normals
     //       for each set of vertices that make up a face. It will
     //       also need to address models that are not axially aligned
     //       such as sugar cane.
-    SVECTOR* norm = nextRenderAttribute(&mesh->face_meshes[face_dir], p_norms, n0, n_norms);
+    SVECTOR* norm; 
+    if (use_last_normal) {
+        norm = currentRenderAttribute(primitive, &mesh->face_meshes[face_dir], p_norms, n0, n_norms);
+    } else {
+        norm = nextRenderAttribute(primitive, &mesh->face_meshes[face_dir], p_norms, n0, n_norms);
+    }
     *norm = FACE_DIRECTION_NORMALS_UNIT[face_dir];
 }
