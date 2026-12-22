@@ -141,6 +141,7 @@
 * [ ] Support smooth lighting by optionally switching to an alternate `ChunkMesh` render handler that uses `POLY_GT4`. Vertex colours should be calculated by querying the light level for each vertex (with some adjustment for direction since left to right is not the same as right to left when getting lighting values).
 * [ ] Sound for rain as inside/outside variant should be based on whether player is below the top block in the heightmap. More specifically within a chunk that is at or below the top and within a some distance from nearest exposed (to top) blocks.
 * [ ] Merge faces of non-solid block models with identical orientation
+* [ ] If a block is non-solid and has faces within the bounds of a full block, we should render them. For example, if a stair is below another block, the lower part of top face should render
 * [ ] Polygon subdivision (polygons of minimum size, i.e. block size) for the mesh of the chunk that the player resides within
 * [ ] Change lighting direction for both in-world blocks and in-inventory blocks to match actual MC directional lighting
 * [ ] Write a blog post on dual-angle frustum culling, taxicab/Manhattan geometry, etc.
