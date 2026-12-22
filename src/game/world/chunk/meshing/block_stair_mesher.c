@@ -6,12 +6,12 @@
 
 static TextureAttributes attributes[FACE_DIRECTION_COUNT] = {0};
 
-INLINE static void meshTop(Chunk* chunk,
-                           const PlaneMeshingDataKey* data,
-                           const Texture* texture_override,
-                           const TextureAttributes* texture_attributes_override,
-                           const u32 x,
-                           const u32 y) { 
+ static void meshTop(Chunk* chunk,
+                     const PlaneMeshingDataKey* data,
+                     const Texture* texture_override,
+                     const TextureAttributes* texture_attributes_override,
+                     const u32 x,
+                     const u32 y) { 
     TextureAttributes* attribute = &attributes[data->face];
     *attribute = texture_attributes_override != NULL
         ? texture_attributes_override[data->face]
@@ -131,12 +131,12 @@ INLINE static void meshTop(Chunk* chunk,
     );
 }
 
-INLINE static void meshRight(Chunk* chunk,
-                            const PlaneMeshingDataKey* data,
-                            const Texture* texture_override,
-                            const TextureAttributes* texture_attributes_override,
-                            const u32 x,
-                            const u32 y) {
+static void meshRight(Chunk* chunk,
+                      const PlaneMeshingDataKey* data,
+                      const Texture* texture_override,
+                      const TextureAttributes* texture_attributes_override,
+                      const u32 x,
+                      const u32 y) {
     // NOTE: Upper:
     //       +-+
     //       | |
@@ -211,12 +211,12 @@ INLINE static void meshRight(Chunk* chunk,
     );
 }
 
-INLINE static void meshLeft(Chunk* chunk,
-                             const PlaneMeshingDataKey* data,
-                             const Texture* texture_override,
-                             const TextureAttributes* texture_attributes_override,
-                             const u32 x,
-                             const u32 y) {
+static void meshLeft(Chunk* chunk,
+                     const PlaneMeshingDataKey* data,
+                     const Texture* texture_override,
+                     const TextureAttributes* texture_attributes_override,
+                     const u32 x,
+                     const u32 y) {
     // NOTE: Upper:
     //         +-+
     //         | |
@@ -246,7 +246,7 @@ INLINE static void meshLeft(Chunk* chunk,
         data->face,
         data->axis,
         0,
-        (x * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
+        x * BLOCK_SIZE,
         (y * BLOCK_SIZE) + (BLOCK_SIZE >> 1),
         BLOCK_SIZE >> 1,
         BLOCK_SIZE >> 1
@@ -301,12 +301,12 @@ INLINE static void meshLeft(Chunk* chunk,
     );
 }
 
-INLINE static void meshFront(Chunk* chunk,
-                             const PlaneMeshingDataKey* data,
-                             const Texture* texture_override,
-                             const TextureAttributes* texture_attributes_override,
-                             const u32 x,
-                             const u32 y) {
+static void meshFront(Chunk* chunk,
+                      const PlaneMeshingDataKey* data,
+                      const Texture* texture_override,
+                      const TextureAttributes* texture_attributes_override,
+                      const u32 x,
+                      const u32 y) {
     // NOTE: Upper face (back half upper):
     //       +---+
     //       |   |

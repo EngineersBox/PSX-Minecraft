@@ -19,21 +19,21 @@ typedef enum FaceDirection {
     FACE_DIR_FRONT = 5
 } FaceDirection;
 
-static const u16 FACE_DIRECTION_RELATIVE_LEFT_INDICES = FACE_DIR_DOWN 
-    | (FACE_DIR_UP << 2)
-    | (FACE_DIR_BACK << 4)
-    | (FACE_DIR_FRONT << 6)
-    | (FACE_DIR_RIGHT << 8)
-    | (FACE_DIR_LEFT << 10);
-static const u16 FACE_DIRECTION_RELATIVE_RIGHT_INDICES = FACE_DIR_DOWN
-    | (FACE_DIR_UP << 2)
-    | (FACE_DIR_FRONT << 4)
+static const u32 FACE_DIRECTION_RELATIVE_LEFT_INDICES = FACE_DIR_DOWN 
+    | (FACE_DIR_UP << 3)
     | (FACE_DIR_BACK << 6)
-    | (FACE_DIR_LEFT << 8)
-    | (FACE_DIR_RIGHT << 10);
+    | (FACE_DIR_FRONT << 9)
+    | (FACE_DIR_RIGHT << 12)
+    | (FACE_DIR_LEFT << 15);
+static const u32 FACE_DIRECTION_RELATIVE_RIGHT_INDICES = FACE_DIR_DOWN
+    | (FACE_DIR_UP << 3)
+    | (FACE_DIR_FRONT << 6)
+    | (FACE_DIR_BACK << 9)
+    | (FACE_DIR_LEFT << 12)
+    | (FACE_DIR_RIGHT << 15);
 
-#define faceDirectionRelativeLeft(dir) ((FACE_DIRECTION_RELATIVE_LEFT_INDICES >> (dir * 2)) & 0b11)
-#define faceDirectionRelativeRight(dir) ((FACE_DIRECTION_RELATIVE_RIGHT_INDICES >> (dir * 2)) & 0b11)
+#define faceDirectionRelativeLeft(dir) ((FACE_DIRECTION_RELATIVE_LEFT_INDICES >> (dir * 3)) & 0b111)
+#define faceDirectionRelativeRight(dir) ((FACE_DIRECTION_RELATIVE_RIGHT_INDICES >> (dir * 3)) & 0b111)
 
 // Negative Y up
 extern const SVECTOR FACE_DIRECTION_NORMALS[FACE_DIRECTION_COUNT];

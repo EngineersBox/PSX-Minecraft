@@ -153,7 +153,7 @@ void chunkGenerateLightmap(Chunk* chunk, ChunkGenerationContext* gen_ctx) {
             for (i32 y = CHUNK_SIZE - 1; y >= 0; y--) {
                 const VECTOR position = vec3_i32(x, y, z);
                 const IBlock* iblock = chunkGetBlockVec(chunk, &position);
-                assert(iblock != NULL);
+                if (iblock == NULL) continue;
                 const Block* block = VCAST_PTR(Block*, iblock);
                 if (blockCanPropagateSunlight(block->id)
                     && !blockIsFaceOpaque(block, FACE_DIR_UP)) {
@@ -233,7 +233,7 @@ void chunkPropagateLightmap(Chunk* chunk, ChunkGenerationContext* gen_ctx) {
                     // can potentially propagate skylight. We check that to determine
                     // whether propagation is necessary.
                     const IBlock* iblock = chunkGetBlockVec(query_chunk, &cb_pos.block);
-                    assert(iblock != NULL);
+                    if (iblock == NULL) continue;
                     const Block* block = VCAST_PTR(Block*, iblock);
                     if (blockCanPropagateSunlight(block->id)
                         && !blockIsFaceOpaque(block, faceDirectionOpposing(face_dir))) {
@@ -323,17 +323,14 @@ void chunkRender(Chunk* chunk,
 }
 
 IBlock* chunkGetBlock(const Chunk* chunk, const i32 x, const i32 y, const i32 z) {
-    assert(chunkBlockIndexInBounds(x, y, z));
+    if (!chunkBlockIndexInBounds(x, y, z)) {
+        return NULL;
+    }
     return chunk->blocks[chunkBlockIndex(x, y, z)];
 }
 
-IBlock* chunkGetBlockVec(const Chunk* chunk, const VECTOR* position) {
-    assert(chunkBlockIndexInBounds(position->vx, position->vy, position->vz));
-    return chunk->blocks[chunkBlockIndex(
-        position->vx,
-        position->vy,
-        position->vz
-    )];
+INLINE IBlock* chunkGetBlockVec(const Chunk* chunk, const VECTOR* position) {
+    return chunkGetBlock(chunk, position->vx, position->vy, position->vz);
 }
 
 #define HALF_BLOCK_SIZE (BLOCK_SIZE >> 1)

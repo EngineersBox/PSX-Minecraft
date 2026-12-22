@@ -121,7 +121,7 @@ void createVertices(Chunk* chunk,
 
 void createNormal(ChunkMesh* mesh,
                   MeshPrimitive* primitive,
-                  const Block* block,
+                  UNUSED const Block* block,
                   const FaceDirection face_dir,
                   const bool use_last_normal) {
     // TODO: When  supporting general block models based on the type

@@ -143,6 +143,7 @@ static bool chunkBitmapFindUnsetPosition(ChunkBitmap bitmap,
                         continue; \
                     } \
                     const IBlock* iblock = chunkGetBlockVec(chunk, &_pos); \
+                    assert(iblock != NULL); \
                     const Block* block = VCAST_PTR(Block*, iblock); \
                     if (blockGetOpacityBitset(block->id, block->orientation) != 0b111111) { \
                         *out_pos = _pos; \
@@ -198,6 +199,7 @@ static bool chunkBitmapFindRoot(ChunkBitmap bitmap,
             for (u8 x = 0; x < CHUNK_SIZE; x++) {
                 const VECTOR pos = vec3_i32(x, y, z);
                 const IBlock* iblock = chunkGetBlockVec(chunk, &pos);
+                assert(iblock != NULL);
                 const Block* block = VCAST_PTR(Block*, iblock);
                 if (blockGetType(block->id) != BLOCK_TYPE_SOLID) {
                     *out_pos = pos;
@@ -256,7 +258,9 @@ static u16 chunkBitmapFillSolid(ChunkBitmap bitmap,
                 // OOB or Already visited
                 continue;
             }
-            const Block* opposing_block = VCAST_PTR(Block*, chunkGetBlockVec(chunk, &next_pos));
+            const IBlock* opposing_iblock = chunkGetBlockVec(chunk, &next_pos);
+            assert(opposing_iblock != NULL);
+            const Block* opposing_block = VCAST_PTR(Block*, opposing_iblock);
             const VECTOR opposing_normal = vec3_i32(
                 -normal.vx,
                 -normal.vy,
@@ -358,6 +362,7 @@ static void chunkVisibilityDfsWalkScan(Chunk* chunk,
             cvector_pop_back(queue);
             total_blocks_processed++;
             const IBlock* iblock = chunkGetBlockVec(chunk, &pos);
+            assert(iblock != NULL);
             // Update masks for BGM
             addVoxelToFaceColumns(
                 faces_cols,
