@@ -20,6 +20,7 @@ void entityInit(Entity* entity) {
     entity->health = 0;
     entity->armour = 0;
     entity->air = 0;
+    entity->physics_object = (PhysicsObject) {0};
 }
 
 bool iEntityAttackFrom(VSelf,

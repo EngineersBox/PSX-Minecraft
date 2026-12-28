@@ -79,8 +79,9 @@ i32 cos5o(i16 i);
 #define FIXED_1_4096 (fixedDiv(ONE, ONE))
 
 #define fixedFloor(v, factor) ({ \
-    __typeof__(v) _v = (v);\
-    _v - positiveModulo(_v, (factor)); \
+    typeof(v) v_ = (v); \
+    typeof(v) pm_ = positiveModulo(v_, (factor)); \
+    (v_) - pm_; \
 })
 
 #endif // _PSXMC__MATH__FIXED_POINT_H_

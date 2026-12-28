@@ -67,6 +67,11 @@ INLINE Player* playerNew() {
 void playerInit(Player* player, World* world, Camera* camera) {
     DYN_PTR(&player_entity, Player, IEntity, player);
     entityInit(&player->entity);
+    iPhysicsObjectInit(
+        &player->entity.physics_object,
+        &player_physics_object_config,
+        &player_physics_object_update_handlers
+    );
     player->entity.health = PLAYER_MAX_HEALTH;
     player->entity.armour = 0;
     player->entity.air = PLAYER_MAX_AIR;

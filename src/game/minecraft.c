@@ -138,9 +138,9 @@ void Minecraft_init(VSelf, UNUSED void* ctx) {
 
     // TODO: Algorithmically find player spawn position
     const VECTOR player_positon = vec3_i32(
-        0,
+        -(ONE_BLOCK * 1),
         (CHUNK_BLOCK_SIZE + (BLOCK_SIZE << 1)) << FIXED_POINT_SHIFT,
-        0
+        ONE_BLOCK * 2
     );
     iPhysicsObjectSetPosition(&player->entity.physics_object, &player_positon);
 #if isDebugFlagEnabled(PLAYER_NOCLIP)

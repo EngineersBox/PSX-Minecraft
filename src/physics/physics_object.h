@@ -9,7 +9,6 @@
 #include <interface99.h>
 
 #include "../util/inttypes.h"
-#include "../util/preprocessor.h"
 #include "aabb.h"
 
 #define ROTATION_SPEED 15
