@@ -426,12 +426,6 @@ void collideWithWorld(PhysicsObject* physics_object,
             vel_z = step_vel_z;
             physics_object->aabb = step_aabb;
         }
-        // else {
-        //     const fixedi32 y_fractional = physics_object->aabb.min.vy & (ONE - 1);
-        //     if(y_fractional > 0) {
-        //         physics_object->y_size += y_fractional + 41; // 0.01 * ONE = 40.96 ~> 41
-        //     }
-        // }
     }
     // Make the new position at the bottom centre of the AABB
     physics_object->position.vx = (physics_object->aabb.min.vx + physics_object->aabb.max.vx) >> 1;
