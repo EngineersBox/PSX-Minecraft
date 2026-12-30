@@ -374,13 +374,13 @@ void collideWithWorld(PhysicsObject* physics_object,
         vel_z = aabbZOffset(elem, &physics_object->aabb, vel_z);
     }
     aabbOffset(&physics_object->aabb, 0, 0, vel_z);
-    const bool moving_up_or_on_ground = physics_object->flags.on_ground
+    const bool moving_down_or_on_ground = physics_object->flags.on_ground
                                         || physics_object->flags.crouching
                                         || (curr_vel_y != vel_y && curr_vel_y < 0);
     const bool moving_horizontally = curr_vel_x != vel_x || curr_vel_z != vel_z;
     if (physics_object->config->step_height > 0
         && aabb_collides_steppable
-        && moving_up_or_on_ground
+        && moving_down_or_on_ground
         && moving_horizontally) {
         const fixedi32 step_vel_x = vel_x;
         const fixedi32 step_vel_y = vel_y;
