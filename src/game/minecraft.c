@@ -272,7 +272,6 @@ void Minecraft_update(VSelf, UNUSED const Stats* stats) {
     );
     playerUpdate(player, world);
     cameraUpdate(&self->camera);
-    // DEBUG_LOG("Update finished\n");
 }
 
 DEFN_DURATION_COMPONENT(render);

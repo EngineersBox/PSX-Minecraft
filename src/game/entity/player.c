@@ -150,7 +150,7 @@ void playerFallHandler(UNUSED PhysicsObject* physics_object, const i32 distance,
         // NULL as the source indicates direct damage application
         // iEntityAttackFrom(&player->entity, NULL, (distance / ONE_BLOCK) - 3);
     }
-    UNIMPLEMENTED();
+    // UNIMPLEMENTED();
 }
 
 void updateBreakingState(Player* player, const RayCastResult* result, const World* world) {
@@ -253,9 +253,6 @@ INLINE static bool playerInputHandlerAttack(const PlayerInputHandlerContext* ctx
     if (result.block != NULL) {
         const Block* block = VCAST_PTR(Block*, result.block);
         if (block->id != BLOCKID_AIR) {
-            // FIXME: Breaking a block leads to 8-bit uninit reads
-            //        on the final breaking stage (at or maybe before
-            //        dropping an item).
             updateBreakingState(player, &result, ctx->world);
             return true;
         }

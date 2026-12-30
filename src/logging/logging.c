@@ -2,11 +2,8 @@
 
 #include <string.h>
 
-__attribute__((
-    noreturn,
-    format(printf, 1, 2)
-))
-inline void errorAbort(const char* fmt, ...) {
+__attribute__((format(printf, 1, 2)))
+NO_RETURN void errorAbort(const char* fmt, ...) {
     char* str = calloc(strlen(fmt), sizeof(char));
     assert(str != NULL);
     va_list(args);

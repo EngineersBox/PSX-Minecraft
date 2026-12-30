@@ -85,7 +85,7 @@ void IPhysicsObject_update(VSelf, World* world, void* ctx) {
 
 i32 resolveGroundAcceleration(const PhysicsObject* physics_object,
                               const World* world,
-                              i32 scaling) {
+                              fixedi32 scaling) {
     if (!physics_object->flags.on_ground) {
         return scaling;
     }
@@ -110,13 +110,13 @@ i32 resolveGroundAcceleration(const PhysicsObject* physics_object,
 
 void iPhysicsObjectMoveWithHeading(VSelf,
                                    World* world,
-                                   i32 move_strafe,
-                                   i32 move_forward,
+                                   fixedi32 move_strafe,
+                                   fixedi32 move_forward,
                                    void* ctx) ALIAS("IPhysicsObject_moveWithHeading");
 void IPhysicsObject_moveWithHeading(VSelf,
                                     World* world,
-                                    i32 move_strafe,
-                                    i32 move_forward,
+                                    fixedi32 move_strafe,
+                                    fixedi32 move_forward,
                                     void* ctx) {
     VSELF(PhysicsObject);
     // ONE * 0.91 = 3727
@@ -128,7 +128,7 @@ void IPhysicsObject_moveWithHeading(VSelf,
 
     // This determines the amount of movement applied at this tick
     // essentially implying movement speed
-    i32 scaling = resolveGroundAcceleration(
+    fixedi32 scaling = resolveGroundAcceleration(
         self,
         world,
         3727 // ONE * 0.91
@@ -339,13 +339,14 @@ void updateFallState(PhysicsObject* physics_object, const i32 velocity_y, void* 
 
 void collideWithWorld(PhysicsObject* physics_object,
                       const World* world,
-                      i32 vel_x,
-                      i32 vel_y,
-                      i32 vel_z,
+                      fixedi32 vel_x,
+                      fixedi32 vel_y,
+                      fixedi32 vel_z,
                       void* ctx) {
-    const i32 curr_vel_x = vel_x;
-    const i32 curr_vel_y = vel_y;
-    const i32 curr_vel_z = vel_z;
+    const AABB original_aabb = physics_object->aabb;
+    const fixedi32 curr_vel_x = vel_x;
+    const fixedi32 curr_vel_y = vel_y;
+    const fixedi32 curr_vel_z = vel_z;
     // DEBUG_LOG("Curr vel " VEC_PATTERN "\n", vel_x, vel_y, vel_z);
     AABB aabb = (AABB) {0};
     // DEBUG_LOG("Physics AABB min: " VEC_PATTERN " max: " VEC_PATTERN "\n", VEC_LAYOUT(physics_object->aabb.min), VEC_LAYOUT(physics_object->aabb.max));
@@ -353,8 +354,20 @@ void collideWithWorld(PhysicsObject* physics_object,
     // DEBUG_LOG("Physics AABB (other) min: " VEC_PATTERN " max: " VEC_PATTERN "\n", VEC_LAYOUT(aabb.min), VEC_LAYOUT(aabb.max));
     cvector(AABB) collided_aabbs = getCollidingAABBs(world, &aabb);
     AABB const* elem = NULL;
+    bool aabb_collides_steppable = false;
     // Determine closest y value or default to current value
     cvector_for_each_in(elem, collided_aabbs) {
+        const fixedi32 y_diff = elem->max.vy - original_aabb.min.vy;
+        if (y_diff > 0 && y_diff <= (fixedi32) physics_object->config->step_height) {
+            DEBUG_LOG(
+                "Max: %d Min: %d Diff: %d Step height: %d\n",
+                elem->max.vy,
+                physics_object->aabb.min.vy,
+                y_diff,
+                physics_object->config->step_height
+            );
+            aabb_collides_steppable = true;
+        }
         vel_y = aabbYOffset(elem, &physics_object->aabb, vel_y);
     }
     aabbOffset(&physics_object->aabb, 0, vel_y, 0);
@@ -368,6 +381,58 @@ void collideWithWorld(PhysicsObject* physics_object,
         vel_z = aabbZOffset(elem, &physics_object->aabb, vel_z);
     }
     aabbOffset(&physics_object->aabb, 0, 0, vel_z);
+    const bool moving_up_or_on_ground = physics_object->flags.on_ground
+                                        || physics_object->flags.crouching
+                                        || (curr_vel_y != vel_y && curr_vel_y < 0);
+    const bool moving_horizontally = curr_vel_x != vel_x || curr_vel_z != vel_z;
+    if (physics_object->config->step_height > 0
+        && aabb_collides_steppable
+        && moving_up_or_on_ground
+        && moving_horizontally) {
+        const fixedi32 step_vel_x = vel_x;
+        const fixedi32 step_vel_y = vel_y;
+        const fixedi32 step_vel_z = vel_z;
+        vel_x = curr_vel_x;
+        vel_y = physics_object->config->step_height;
+        vel_z = curr_vel_z;
+        AABB step_aabb = (AABB) {0};
+        aabbAddCoord(&original_aabb, &step_aabb, curr_vel_x, vel_y, curr_vel_z);
+        physics_object->aabb = original_aabb;
+        cvector_free(collided_aabbs);
+        collided_aabbs = getCollidingAABBs(world, &step_aabb);
+        // Determine closest y value or default to current value
+        cvector_for_each_in(elem, collided_aabbs) {
+            vel_y = aabbYOffset(elem, &physics_object->aabb, vel_y);
+        }
+        aabbOffset(&physics_object->aabb, 0, vel_y, 0);
+        // Determine closest x value or default to current value
+        cvector_for_each_in(elem, collided_aabbs) {
+            vel_x = aabbXOffset(elem, &physics_object->aabb, vel_x);
+        }
+        aabbOffset(&physics_object->aabb, vel_x, 0, 0);
+        // Determine closest z value or default to current value
+        cvector_for_each_in(elem, collided_aabbs) {
+            vel_z = aabbZOffset(elem, &physics_object->aabb, vel_z);
+        }
+        aabbOffset(&physics_object->aabb, 0, 0, vel_z);
+        vel_y -= physics_object->config->step_height;
+        cvector_for_each_in(elem, collided_aabbs) {
+            vel_y = aabbYOffset(elem, &physics_object->aabb, vel_y);
+        }
+        aabbOffset(&physics_object->aabb, 0, vel_y, 0);
+        if(step_vel_x * step_vel_x + step_vel_z * step_vel_z >= vel_x * vel_x + vel_z * vel_z) {
+            vel_x = step_vel_x;
+            vel_y = step_vel_y;
+            vel_z = step_vel_z;
+            physics_object->aabb = step_aabb;
+        }
+        // else {
+        //     const fixedi32 y_fractional = physics_object->aabb.min.vy & (ONE - 1);
+        //     if(y_fractional > 0) {
+        //         physics_object->y_size += y_fractional + 41; // 0.01 * ONE = 40.96 ~> 41
+        //     }
+        // }
+    }
     // Make the new position at the bottom centre of the AABB
     physics_object->position.vx = (physics_object->aabb.min.vx + physics_object->aabb.max.vx) >> 1;
     physics_object->position.vy = physics_object->aabb.min.vy
@@ -389,22 +454,23 @@ void collideWithWorld(PhysicsObject* physics_object,
     if (curr_vel_z != vel_z) {
         physics_object->velocity.vz = 0;
     }
-    cvector_free(collided_aabbs);
+    if (collided_aabbs != NULL) {
+        cvector_free(collided_aabbs);
+    }
 }
 
 void iPhysicsObjectMove(VSelf, World* world,
-                        const i32 velocity_x,
-                        const i32 velocity_y,
-                        const i32 velocity_z,
+                        const fixedi32 velocity_x,
+                        const fixedi32 velocity_y,
+                        const fixedi32 velocity_z,
                         void* ctx) ALIAS("IPhysicsObject_move");
 void IPhysicsObject_move(VSelf,
                          World* world,
-                         const i32 velocity_x,
-                         const i32 velocity_y,
-                         const i32 velocity_z,
+                         const fixedi32 velocity_x,
+                         const fixedi32 velocity_y,
+                         const fixedi32 velocity_z,
                          void* ctx) {
     VSELF(PhysicsObject);
-    // DEBUG_LOG("Move no clip: %s\n", self->flags.no_clip ? "true" : "false");
     if (self->flags.no_clip) {
         aabbOffset(&self->aabb, velocity_x, velocity_y, velocity_z);
         self->position.vx = (self->aabb.min.vx + self->aabb.max.vx) >> 1;
@@ -423,8 +489,14 @@ void IPhysicsObject_move(VSelf,
     );
 }
 
-void iPhysicsObjectMoveFlying(VSelf, i32 move_strafe, i32 move_forward, const i32 scaling) ALIAS("IPhysicsObject_moveFlying");
-void IPhysicsObject_moveFlying(VSelf, i32 move_strafe, i32 move_forward, const i32 scaling) {
+void iPhysicsObjectMoveFlying(VSelf,
+                              fixedi32 move_strafe,
+                              fixedi32 move_forward,
+                              const fixedi32 scaling) ALIAS("IPhysicsObject_moveFlying");
+void IPhysicsObject_moveFlying(VSelf,
+                               fixedi32 move_strafe,
+                               fixedi32 move_forward,
+                               const fixedi32 scaling) {
     VSELF(PhysicsObject);
     // move_strafe / BLOCK_SIZE
     // => move_strafe * (1 / BLOCK_SIZE);
@@ -432,9 +504,9 @@ void IPhysicsObject_moveFlying(VSelf, i32 move_strafe, i32 move_forward, const i
     // => (move_strafe * (ONE * 0.0142857143)) >> FIXED_POINT_SHIFT
     // => (move_strafe * 58.5142857143) >> FIXED_POINT_SHIFT
     // ~> (move_strafe * 59) >> FIXED_POINT_SHIFT
-    const i32 shifted_move_strafe = fixedMul(move_strafe, 59);
-    const i32 shifted_move_forward = fixedMul(move_forward, 59);
-    i32 dist = SquareRoot12(
+    const fixedi32 shifted_move_strafe = fixedMul(move_strafe, 59);
+    const fixedi32 shifted_move_forward = fixedMul(move_forward, 59);
+    fixedi32 dist = SquareRoot12(
         fixedMul(shifted_move_strafe, shifted_move_strafe)
         + fixedMul(shifted_move_forward, shifted_move_forward)
     );
@@ -447,13 +519,13 @@ void IPhysicsObject_moveFlying(VSelf, i32 move_strafe, i32 move_forward, const i
     move_strafe = fixedMul(move_strafe, dist);
     move_forward = fixedMul(move_forward, dist);
     // Adjust x/z contribution by yaw angle to make movement relative to facing direction
-    const i32 sin_yaw = isin(self->rotation.yaw >> FIXED_POINT_SHIFT);
-    const i32 cos_yaw = icos(self->rotation.yaw >> FIXED_POINT_SHIFT);
+    const fixedi32 sin_yaw = isin(self->rotation.yaw >> FIXED_POINT_SHIFT);
+    const fixedi32 cos_yaw = icos(self->rotation.yaw >> FIXED_POINT_SHIFT);
     self->velocity.vx += fixedMul(move_strafe, cos_yaw) - fixedMul(move_forward, sin_yaw);
     self->velocity.vz += fixedMul(move_forward, cos_yaw) + fixedMul(move_strafe, sin_yaw);
 }
 
-void iPhysicsObjectFall(VSelf, i32 distance) ALIAS("IPhysicsObject_fall");
-void IPhysicsObject_fall(UNUSED VSelf, UNUSED i32 distance) {
+void iPhysicsObjectFall(VSelf, fixedi32 distance) ALIAS("IPhysicsObject_fall");
+void IPhysicsObject_fall(UNUSED VSelf, UNUSED fixedi32 distance) {
     // Do nothing by default
 }
