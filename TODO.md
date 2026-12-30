@@ -128,6 +128,7 @@
 * [X] Retrieve face attributes based on block orientation during meshing
 * [X] Support more general mesh generation based on block types including multiple normals
 * [X] Handle non-uniform block models when generating meshes (i.e. stairs)
+* [X] Use `step_height` from `PhsicsObjectConfig` and recalculate collisions during `collideWithWorld` call to cause stepping and adjust AABB appropriately
 * [ ] World management menu
 * [ ] Create world menu
 * [ ] Options menu
@@ -145,7 +146,6 @@
 * [ ] Polygon subdivision (polygons of minimum size, i.e. block size) for the mesh of the chunk that the player resides within
 * [ ] Change lighting direction for both in-world blocks and in-inventory blocks to match actual MC directional lighting
 * [ ] Write a blog post on dual-angle frustum culling, taxicab/Manhattan geometry, etc.
-* [X] Use `step_height` from `PhsicsObjectConfig` and recalculate collisions during `collideWithWorld` call to cause stepping and adjust AABB appropriately
 
 ## Refactor
 
