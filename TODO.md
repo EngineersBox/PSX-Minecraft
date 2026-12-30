@@ -145,7 +145,7 @@
 * [ ] Polygon subdivision (polygons of minimum size, i.e. block size) for the mesh of the chunk that the player resides within
 * [ ] Change lighting direction for both in-world blocks and in-inventory blocks to match actual MC directional lighting
 * [ ] Write a blog post on dual-angle frustum culling, taxicab/Manhattan geometry, etc.
-* [ ] Use `step_height` from `PhsicsObjectConfig` and recalculate collisions during `collideWithWorld` call to cause stepping and adjust AABB appropriately
+* [X] Use `step_height` from `PhsicsObjectConfig` and recalculate collisions during `collideWithWorld` call to cause stepping and adjust AABB appropriately
 
 ## Refactor
 
