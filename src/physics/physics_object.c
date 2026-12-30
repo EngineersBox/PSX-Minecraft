@@ -359,13 +359,6 @@ void collideWithWorld(PhysicsObject* physics_object,
     cvector_for_each_in(elem, collided_aabbs) {
         const fixedi32 y_diff = elem->max.vy - original_aabb.min.vy;
         if (y_diff > 0 && y_diff <= (fixedi32) physics_object->config->step_height) {
-            DEBUG_LOG(
-                "Max: %d Min: %d Diff: %d Step height: %d\n",
-                elem->max.vy,
-                physics_object->aabb.min.vy,
-                y_diff,
-                physics_object->config->step_height
-            );
             aabb_collides_steppable = true;
         }
         vel_y = aabbYOffset(elem, &physics_object->aabb, vel_y);
