@@ -283,9 +283,9 @@ static const BlockInteractionTester BLOCK_TYPE_INTERACTION_TESTERS[BLOCK_TYPE_CO
     [BLOCK_TYPE_LIQUID]=NULL,
 };
 
-static cvector(AABB) getCollidingAABBs(const World* world, const AABB* aabb) {
-    cvector(AABB) collided_aabbs = NULL;
-    cvector_init(collided_aabbs, 0, NULL);
+static void getCollidingAABBs(const World* world,
+                              const AABB* aabb,
+                              cvector(AABB)* out_collided_aabbs) {
     const i32 min_x = fixedFloor(aabb->min.vx, ONE_BLOCK) / ONE_BLOCK;
     const i32 max_x = fixedFloor(aabb->max.vx + ONE_BLOCK, ONE_BLOCK) / ONE_BLOCK;
     // DEBUG_LOG("X min: %d max: %d\n", min_x, max_x);
@@ -315,12 +315,11 @@ static cvector(AABB) getCollidingAABBs(const World* world, const AABB* aabb) {
                     block,
                     vec3_const_mul(position, ONE_BLOCK),
                     aabb,
-                    &collided_aabbs
+                    out_collided_aabbs
                 );
             }
         }
     }
-    return collided_aabbs;
 }
 
 void updateFallState(PhysicsObject* physics_object, const i32 velocity_y, void* ctx) {
@@ -352,7 +351,9 @@ void collideWithWorld(PhysicsObject* physics_object,
     // DEBUG_LOG("Physics AABB min: " VEC_PATTERN " max: " VEC_PATTERN "\n", VEC_LAYOUT(physics_object->aabb.min), VEC_LAYOUT(physics_object->aabb.max));
     aabbAddCoord(&physics_object->aabb, &aabb, vel_x, vel_y, vel_z);
     // DEBUG_LOG("Physics AABB (other) min: " VEC_PATTERN " max: " VEC_PATTERN "\n", VEC_LAYOUT(aabb.min), VEC_LAYOUT(aabb.max));
-    cvector(AABB) collided_aabbs = getCollidingAABBs(world, &aabb);
+    cvector(AABB) collided_aabbs = NULL;
+    cvector_init(collided_aabbs, 0, NULL);
+    getCollidingAABBs(world, &aabb, &collided_aabbs);
     AABB const* elem = NULL;
     bool aabb_collides_steppable = false;
     // Determine closest y value or default to current value
@@ -391,8 +392,8 @@ void collideWithWorld(PhysicsObject* physics_object,
         AABB step_aabb = (AABB) {0};
         aabbAddCoord(&original_aabb, &step_aabb, curr_vel_x, vel_y, curr_vel_z);
         physics_object->aabb = original_aabb;
-        cvector_free(collided_aabbs);
-        collided_aabbs = getCollidingAABBs(world, &step_aabb);
+        cvector_clear(collided_aabbs);
+        getCollidingAABBs(world, &step_aabb, &collided_aabbs);
         // Determine closest y value or default to current value
         cvector_for_each_in(elem, collided_aabbs) {
             vel_y = aabbYOffset(elem, &physics_object->aabb, vel_y);
