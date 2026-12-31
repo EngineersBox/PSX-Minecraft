@@ -1,15 +1,28 @@
 #include "physics_object.h"
 
-#include <cvector_utils.h>
+#include <psxgte.h>
 
 #include "../structure/cvector.h"
+#include "../structure/cvector_utils.h"
 #include "../math/math_utils.h"
 #include "../math/vector.h"
 #include "../util/interface99_extensions.h"
 #include "../game/blocks/blocks.h"
-#include "../logging/logging.h"
 #include "aabb.h"
-#include "psxgte.h"
+
+static cvector(AABB) COLLIDED_AABBS = NULL;
+
+void physicsObjectInitCollidedAABBs() {
+    if (COLLIDED_AABBS != NULL) {
+        physicsObjectDestroyCollidedAABBs();
+    }
+    cvector_init(COLLIDED_AABBS, 0, NULL);
+}
+
+void physicsObjectDestroyCollidedAABBs() {
+    cvector_free(COLLIDED_AABBS);
+    COLLIDED_AABBS = NULL;
+}
 
 // Forward declaration
 IBlock* worldGetBlock(const World* world, const VECTOR* position);
@@ -17,13 +30,8 @@ IBlock* worldGetBlock(const World* world, const VECTOR* position);
 void iPhysicsObjectInit(PhysicsObject* physics_object,
                         const PhysicsObjectConfig* config,
                         const PhysicsObjectUpdateHandlers* update_handlers) {
-    if (config == NULL) {
-        errorAbort("[ERROR] Physics object must have a config supplied\n");
-        return;
-    } else if (update_handlers == NULL) {
-        errorAbort("[ERROR] Physics object must have update handlers supplied\n");
-        return;
-    }
+    assert(config != NULL && "Physics object must have a config supplied");
+    assert(update_handlers != NULL && "[ERROR] Physics object must have update handlers supplied");
     physics_object->rotation.pitch = 0;
     physics_object->rotation.yaw = 0;
     physics_object->velocity = vec3_i32(0);
@@ -40,7 +48,7 @@ void iPhysicsObjectInit(PhysicsObject* physics_object,
 }
 
 void iPhysicsObjectSetPosition(PhysicsObject* physics_object, const VECTOR* position) {
-    physics_object->position = position == NULL ? vec3_i32(0) : *position;
+    physics_object->position = position == NULL ? VEC3_I32_ZERO : *position;
     physics_object->aabb = (AABB) {
         .min = vec3_i32(
             physics_object->position.vx - physics_object->config->radius,
@@ -103,7 +111,7 @@ i32 resolveGroundAcceleration(const PhysicsObject* physics_object,
     }
     const Block* block = VCAST_PTR(Block*, iblock);
     if (blockGetType(block->id) != BLOCK_TYPE_EMPTY) {
-        scaling = block_attributes[block->id].slipperiness;
+        scaling = blockGetAttribute(block->id, slipperiness);
     }
     return scaling;
 }
@@ -166,28 +174,17 @@ void IPhysicsObject_moveWithHeading(VSelf,
 
 typedef void (*BlockInteractionTester)(const Block* block,
                                        const VECTOR position, // [0, ONE_BLOCK)
-                                       const AABB* player_aabb,
-                                       cvector(AABB)* out_aabbs);
+                                       const AABB* player_aabb);
 
 static void solidBlockInteractionTester(UNUSED const Block* block,
-                                       const VECTOR position,
-                                       const AABB* player_aabb,
-                                       cvector(AABB)* out_aabbs) {
+                                        const VECTOR position,
+                                        const AABB* player_aabb) {
     const AABB block_aabb = (AABB) {
         .min = position,
         .max = vec3_const_add(position, ONE_BLOCK)
     };
-    // DEBUG_LOG(
-    //     "(block interaction)"
-    //     "player: " VEC_PATTERN " "
-    //     "min: " VEC_PATTERN " "
-    //     "max: " VEC_PATTERN "\n",
-    //     VEC_LAYOUT(position),
-    //     VEC_LAYOUT(block_aabb.min),
-    //     VEC_LAYOUT(block_aabb.max)
-    // );
     if (aabbIntersects(player_aabb, &block_aabb)) {
-        cvector_push_back_safe(out_aabbs, block_aabb);
+        cvector_push_back(COLLIDED_AABBS, block_aabb);
     }
 }
 
@@ -246,13 +243,12 @@ static const AABB STAIR_TOP_AABB[FACE_DIRECTION_COUNT] = {
 
 static void stairBlockInteractionTester(const Block* block,
                                         const VECTOR position,
-                                        const AABB* player_aabb,
-                                        cvector(AABB)* out_aabbs) {
+                                        const AABB* player_aabb) {
     AABB top_aabb = STAIR_TOP_AABB[block->orientation];
     top_aabb.min = vec3_add(top_aabb.min, position);
     top_aabb.max = vec3_add(top_aabb.max, position);
     if (aabbIntersects(player_aabb, &top_aabb)) {
-        cvector_push_back_safe(out_aabbs, top_aabb);
+        cvector_push_back(COLLIDED_AABBS, top_aabb);
     }
     const AABB bottom_aabb = (AABB) {
         .min = position,
@@ -263,7 +259,27 @@ static void stairBlockInteractionTester(const Block* block,
         )
     };
     if (aabbIntersects(player_aabb, &bottom_aabb)) {
-        cvector_push_back_safe(out_aabbs, bottom_aabb);
+        cvector_push_back(COLLIDED_AABBS, bottom_aabb);
+    }
+}
+
+static void slabBlockInteractionTester(const Block* block,
+                                       const VECTOR position,
+                                       const AABB* player_aabb) {
+    if (block->metadata_id > 0) {
+        solidBlockInteractionTester(block, position, player_aabb);
+        return;
+    }
+    const AABB bottom_aabb = (AABB) {
+        .min = position,
+        .max = vec3_i32(
+            position.vx + ONE_BLOCK,
+            position.vy + (ONE_BLOCK >> 1),
+            position.vz + ONE_BLOCK
+        )
+    };
+    if (aabbIntersects(player_aabb, &bottom_aabb)) {
+        cvector_push_back(COLLIDED_AABBS, bottom_aabb);
     }
 }
 
@@ -271,8 +287,8 @@ static const BlockInteractionTester BLOCK_TYPE_INTERACTION_TESTERS[BLOCK_TYPE_CO
     [BLOCK_TYPE_EMPTY]=NULL,
     [BLOCK_TYPE_SOLID]=solidBlockInteractionTester,
     [BLOCK_TYPE_STAIR]=stairBlockInteractionTester,
+    [BLOCK_TYPE_SLAB]=slabBlockInteractionTester,
     // TODO: Implement the rest of these
-    [BLOCK_TYPE_SLAB]=NULL,
     [BLOCK_TYPE_FENCE]=NULL,
     [BLOCK_TYPE_CROSS]=NULL,
     [BLOCK_TYPE_HASH]=NULL,
@@ -284,8 +300,7 @@ static const BlockInteractionTester BLOCK_TYPE_INTERACTION_TESTERS[BLOCK_TYPE_CO
 };
 
 static void getCollidingAABBs(const World* world,
-                              const AABB* aabb,
-                              cvector(AABB)* out_collided_aabbs) {
+                              const AABB* aabb) {
     const i32 min_x = fixedFloor(aabb->min.vx, ONE_BLOCK) / ONE_BLOCK;
     const i32 max_x = fixedFloor(aabb->max.vx + ONE_BLOCK, ONE_BLOCK) / ONE_BLOCK;
     // DEBUG_LOG("X min: %d max: %d\n", min_x, max_x);
@@ -314,15 +329,16 @@ static void getCollidingAABBs(const World* world,
                 tester(
                     block,
                     vec3_const_mul(position, ONE_BLOCK),
-                    aabb,
-                    out_collided_aabbs
+                    aabb
                 );
             }
         }
     }
 }
 
-void updateFallState(PhysicsObject* physics_object, const i32 velocity_y, void* ctx) {
+void updateFallState(PhysicsObject* physics_object,
+                     const i32 velocity_y,
+                     void* ctx) {
     if (physics_object->flags.on_ground) {
         if (physics_object->fall_distance > 0) {
             const PhysicsObjectFall fall_handler = physics_object->update_handlers->fall_handler;
@@ -336,12 +352,12 @@ void updateFallState(PhysicsObject* physics_object, const i32 velocity_y, void* 
     }
 }
 
-void collideWithWorld(PhysicsObject* physics_object,
-                      const World* world,
-                      fixedi32 vel_x,
-                      fixedi32 vel_y,
-                      fixedi32 vel_z,
-                      void* ctx) {
+static void collideWithWorld(PhysicsObject* physics_object,
+                             const World* world,
+                             fixedi32 vel_x,
+                             fixedi32 vel_y,
+                             fixedi32 vel_z,
+                             void* ctx) {
     const AABB original_aabb = physics_object->aabb;
     const fixedi32 curr_vel_x = vel_x;
     const fixedi32 curr_vel_y = vel_y;
@@ -351,13 +367,12 @@ void collideWithWorld(PhysicsObject* physics_object,
     // DEBUG_LOG("Physics AABB min: " VEC_PATTERN " max: " VEC_PATTERN "\n", VEC_LAYOUT(physics_object->aabb.min), VEC_LAYOUT(physics_object->aabb.max));
     aabbAddCoord(&physics_object->aabb, &aabb, vel_x, vel_y, vel_z);
     // DEBUG_LOG("Physics AABB (other) min: " VEC_PATTERN " max: " VEC_PATTERN "\n", VEC_LAYOUT(aabb.min), VEC_LAYOUT(aabb.max));
-    cvector(AABB) collided_aabbs = NULL;
-    cvector_init(collided_aabbs, 0, NULL);
-    getCollidingAABBs(world, &aabb, &collided_aabbs);
+    cvector_clear(COLLIDED_AABBS);
+    getCollidingAABBs(world, &aabb);
     AABB const* elem = NULL;
     bool aabb_collides_steppable = false;
     // Determine closest y value or default to current value
-    cvector_for_each_in(elem, collided_aabbs) {
+    cvector_for_each_in(elem, COLLIDED_AABBS) {
         const fixedi32 y_diff = elem->max.vy - original_aabb.min.vy;
         if (y_diff > 0 && y_diff <= (fixedi32) physics_object->config->step_height) {
             aabb_collides_steppable = true;
@@ -366,12 +381,12 @@ void collideWithWorld(PhysicsObject* physics_object,
     }
     aabbOffset(&physics_object->aabb, 0, vel_y, 0);
     // Determine closest x value or default to current value
-    cvector_for_each_in(elem, collided_aabbs) {
+    cvector_for_each_in(elem, COLLIDED_AABBS) {
         vel_x = aabbXOffset(elem, &physics_object->aabb, vel_x);
     }
     aabbOffset(&physics_object->aabb, vel_x, 0, 0);
     // Determine closest z value or default to current value
-    cvector_for_each_in(elem, collided_aabbs) {
+    cvector_for_each_in(elem, COLLIDED_AABBS) {
         vel_z = aabbZOffset(elem, &physics_object->aabb, vel_z);
     }
     aabbOffset(&physics_object->aabb, 0, 0, vel_z);
@@ -392,29 +407,29 @@ void collideWithWorld(PhysicsObject* physics_object,
         AABB step_aabb = (AABB) {0};
         aabbAddCoord(&original_aabb, &step_aabb, curr_vel_x, vel_y, curr_vel_z);
         physics_object->aabb = original_aabb;
-        cvector_clear(collided_aabbs);
-        getCollidingAABBs(world, &step_aabb, &collided_aabbs);
+        cvector_clear(COLLIDED_AABBS);
+        getCollidingAABBs(world, &step_aabb);
         // Determine closest y value or default to current value
-        cvector_for_each_in(elem, collided_aabbs) {
+        cvector_for_each_in(elem, COLLIDED_AABBS) {
             vel_y = aabbYOffset(elem, &physics_object->aabb, vel_y);
         }
         aabbOffset(&physics_object->aabb, 0, vel_y, 0);
         // Determine closest x value or default to current value
-        cvector_for_each_in(elem, collided_aabbs) {
+        cvector_for_each_in(elem, COLLIDED_AABBS) {
             vel_x = aabbXOffset(elem, &physics_object->aabb, vel_x);
         }
         aabbOffset(&physics_object->aabb, vel_x, 0, 0);
         // Determine closest z value or default to current value
-        cvector_for_each_in(elem, collided_aabbs) {
+        cvector_for_each_in(elem, COLLIDED_AABBS) {
             vel_z = aabbZOffset(elem, &physics_object->aabb, vel_z);
         }
         aabbOffset(&physics_object->aabb, 0, 0, vel_z);
         vel_y -= physics_object->config->step_height;
-        cvector_for_each_in(elem, collided_aabbs) {
+        cvector_for_each_in(elem, COLLIDED_AABBS) {
             vel_y = aabbYOffset(elem, &physics_object->aabb, vel_y);
         }
         aabbOffset(&physics_object->aabb, 0, vel_y, 0);
-        if(step_vel_x * step_vel_x + step_vel_z * step_vel_z >= vel_x * vel_x + vel_z * vel_z) {
+        if(pow2(step_vel_x) + pow2(step_vel_z) >= pow2(vel_x) + pow2(vel_z)) {
             vel_x = step_vel_x;
             vel_y = step_vel_y;
             vel_z = step_vel_z;
@@ -441,9 +456,6 @@ void collideWithWorld(PhysicsObject* physics_object,
     }
     if (curr_vel_z != vel_z) {
         physics_object->velocity.vz = 0;
-    }
-    if (collided_aabbs != NULL) {
-        cvector_free(collided_aabbs);
     }
 }
 

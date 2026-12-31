@@ -8,7 +8,7 @@
 
 #include "../util/inttypes.h"
 
-typedef struct {
+typedef struct AABB {
     VECTOR min;
     VECTOR max;
 } AABB;

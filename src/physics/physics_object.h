@@ -14,6 +14,9 @@
 #define ROTATION_SPEED 15
 #define MINIMUM_VELOCITY 40
 
+void physicsObjectInitCollidedAABBs();
+void physicsObjectDestroyCollidedAABBs();
+
 typedef struct PhysicsObjectConfig {
     // Fixed point block size (ONE * BLOCK_SIZE == single block)
     fixedu32 jump_height;

@@ -109,6 +109,7 @@ static void displayProgress(RenderContext* ctx,
 
 // World should be loaded before invoking this method
 void worldInit(World* world, RenderContext* ctx) {
+    physicsObjectInitCollidedAABBs();
     world->internal_light_level = createLightLevel(0, 15);
     world->time_ticks = WORLD_TIME_DAWN;
     world->day_count = 0;
@@ -279,6 +280,7 @@ void worldDestroy(World* world) {
     }
     VCALL(world->chunk_provider, destroy);
     free(world->chunk_provider.self);
+    physicsObjectDestroyCollidedAABBs();
 }
 
 static const VECTOR SUN_MOON_VERTICES[4] = {
