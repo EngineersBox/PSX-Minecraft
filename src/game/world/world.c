@@ -43,6 +43,7 @@ typedef struct ChunkVisit {
     FaceDirection visited_from: FACE_DIRECTION_COUNT_BITS;
     u8 traversal_depth: 5;
 } ChunkVisit;
+
 static cvector(ChunkVisit) render_queue = NULL;
 
 // NOTE: Cast to i32 is necessary here since computing modulo of 0 - 1
