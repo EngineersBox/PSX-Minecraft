@@ -129,6 +129,7 @@
 * [X] Support more general mesh generation based on block types including multiple normals
 * [X] Handle non-uniform block models when generating meshes (i.e. stairs)
 * [X] Use `step_height` from `PhsicsObjectConfig` and recalculate collisions during `collideWithWorld` call to cause stepping and adjust AABB appropriately
+* [X] Programmatically find world spawn position for player
 * [ ] World management menu
 * [ ] Create world menu
 * [ ] Options menu
