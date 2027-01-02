@@ -121,7 +121,7 @@ static bool determineSpawnPositionInChunk(World* world,
         for (int j = 0; j < (k < SPIRAL_AXIS_SIZE ? 2 : 3); j++) {
             for (int i = 0; i < s; i++) {
                 const u32 world_y = (*chunk_heightmap)[chunkHeightmapIndex(x, z)];
-                if (world_y > 0) {
+                if (world_y > 0 && world_y < WORLD_HEIGHT - 1) {
                     world->spawn_position = vec3_i16(
                         (chunk_x * CHUNK_SIZE) + x,
                         world_y + 1,

@@ -125,9 +125,9 @@ void Minecraft_init(VSelf, UNUSED void* ctx) {
     world = worldNew();
     DYN_PTR(
         &world->chunk_provider,
-        BlockTestChunkProvider,
+        OverworldPerlinChunkProvider,
         IChunkProvider,
-        malloc(sizeof(BlockTestChunkProvider))
+        malloc(sizeof(OverworldPerlinChunkProvider))
     );
     worldInit(world, &self->ctx);
     // Initialise player
@@ -139,7 +139,10 @@ void Minecraft_init(VSelf, UNUSED void* ctx) {
     //     ONE_BLOCK * 2
     // );
     // iPhysicsObjectSetPosition(&player->entity.physics_object, &player_positon);
-    const VECTOR player_positon = vec3_as(VECTOR, world->spawn_position);
+    const VECTOR player_positon = vec3_const_mul(
+        vec3_as(VECTOR, world->spawn_position),
+        ONE_BLOCK
+    );
     iPhysicsObjectSetPosition(&player->entity.physics_object, &player_positon);
 #if isDebugFlagEnabled(PLAYER_NOCLIP)
     player->entity.physics_object.flags.no_clip = true;
