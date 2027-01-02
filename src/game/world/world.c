@@ -124,10 +124,9 @@ static bool determineSpawnPositionInChunk(World* world,
                 if (world_y > 0) {
                     world->spawn_position = vec3_i16(
                         (chunk_x * CHUNK_SIZE) + x,
-                        world_y,
+                        world_y + 1,
                         (chunk_z * CHUNK_SIZE) + z
                     );
-                    DEBUG_LOG("Determined spawn position: " VEC_PATTERN "\n", VEC_LAYOUT(world->spawn_position));
                     return true;
                 }
                 switch (d) {
@@ -149,12 +148,12 @@ static void determineSpawnPosition(World* world) {
     #define SPIRAL_AXIS_SIZE (AXIS_LOADED_CHUNKS - 1)
     i32 x = AXIS_LOADED_CHUNKS >> 1;
     i32 z = AXIS_LOADED_CHUNKS >> 1;
-    int d = 0;
-    int s = 1;
-    for (int k = 1; k <= SPIRAL_AXIS_SIZE; k++) {
-        for (int j = 0; j < (k < SPIRAL_AXIS_SIZE ? 2 : 3); j++) {
-            for (int i = 0; i < s; i++) {
-                DEBUG_LOG("Pos query: (%d,%d)\n", x, z);
+    u8 direction = 0;
+    int steps = 1;
+    for (u16 i = 1; i <= SPIRAL_AXIS_SIZE; i++) {
+        const u16 bound = i < SPIRAL_AXIS_SIZE ? 2 : 3;
+        for (u16 j = 0; j < bound; j++) {
+            for (u16 k = 0; k < steps; k++) {
                 const ChunkHeightmap* chunk_heightmap = &world->heightmap[arrayCoord(world, vz, z)]
                                                                          [arrayCoord(world, vx, x)];
                 if (determineSpawnPositionInChunk(
@@ -163,18 +162,19 @@ static void determineSpawnPosition(World* world) {
                     x,
                     z
                 )) {
+                    DEBUG_LOG("Determined spawn position: " VEC_PATTERN "\n", VEC_LAYOUT(world->spawn_position));
                     return;
                 }
-                switch (d) {
+                switch (direction) {
                     case 0: z++; break;
                     case 1: x++; break;
                     case 2: z--; break;
                     case 3: x--; break;
                 }
             }
-            d = (d + 1) % 4;
+            direction = (direction + 1) % 4;
         }
-        s++;
+        steps++;
     }
     #undef SPIRAL_AXIS_SIZE
     world->spawn_position = vec3_i16(
