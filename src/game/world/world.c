@@ -108,6 +108,83 @@ static void displayProgress(RenderContext* ctx,
     swapBuffers(ctx);
 }
 
+static bool determineSpawnPositionInChunk(World* world,
+                                          const ChunkHeightmap* chunk_heightmap,
+                                          i32 chunk_x,
+                                          i32 chunk_z) {
+    #define SPIRAL_AXIS_SIZE (CHUNK_SIZE - 1)
+    i32 x = CHUNK_SIZE >> 1;
+    i32 z = CHUNK_SIZE >> 1;
+    int d = 0;
+    int s = 1;
+    for (int k = 1; k <= SPIRAL_AXIS_SIZE; k++) {
+        for (int j = 0; j < (k < SPIRAL_AXIS_SIZE ? 2 : 3); j++) {
+            for (int i = 0; i < s; i++) {
+                const u32 world_y = (*chunk_heightmap)[chunkHeightmapIndex(x, z)];
+                if (world_y > 0) {
+                    world->spawn_position = vec3_i16(
+                        (chunk_x * CHUNK_SIZE) + x,
+                        world_y,
+                        (chunk_z * CHUNK_SIZE) + z
+                    );
+                    DEBUG_LOG("Determined spawn position: " VEC_PATTERN "\n", VEC_LAYOUT(world->spawn_position));
+                    return true;
+                }
+                switch (d) {
+                    case 0: z++; break;
+                    case 1: x++; break;
+                    case 2: z--; break;
+                    case 3: x--; break;
+                }
+            }
+            d = (d + 1) % 4;
+        }
+        s++;
+    }
+    #undef SPIRAL_AXIS_SIZE
+    return false;
+}
+
+static void determineSpawnPosition(World* world) {
+    #define SPIRAL_AXIS_SIZE (AXIS_LOADED_CHUNKS - 1)
+    i32 x = AXIS_LOADED_CHUNKS >> 1;
+    i32 z = AXIS_LOADED_CHUNKS >> 1;
+    int d = 0;
+    int s = 1;
+    for (int k = 1; k <= SPIRAL_AXIS_SIZE; k++) {
+        for (int j = 0; j < (k < SPIRAL_AXIS_SIZE ? 2 : 3); j++) {
+            for (int i = 0; i < s; i++) {
+                DEBUG_LOG("Pos query: (%d,%d)\n", x, z);
+                const ChunkHeightmap* chunk_heightmap = &world->heightmap[arrayCoord(world, vz, z)]
+                                                                         [arrayCoord(world, vx, x)];
+                if (determineSpawnPositionInChunk(
+                    world,
+                    chunk_heightmap,
+                    x,
+                    z
+                )) {
+                    return;
+                }
+                switch (d) {
+                    case 0: z++; break;
+                    case 1: x++; break;
+                    case 2: z--; break;
+                    case 3: x--; break;
+                }
+            }
+            d = (d + 1) % 4;
+        }
+        s++;
+    }
+    #undef SPIRAL_AXIS_SIZE
+    world->spawn_position = vec3_i16(
+        0,
+        WORLD_HEIGHT >> 1,
+        0
+    );
+    DEBUG_LOG("No valid spawn positions, defaulting to " VEC_PATTERN "\n", VEC_LAYOUT(world->spawn_position));
+}
+
 // World should be loaded before invoking this method
 void worldInit(World* world, RenderContext* ctx) {
     physicsObjectInitCollidedAABBs();
@@ -175,6 +252,7 @@ void worldInit(World* world, RenderContext* ctx) {
             }
         }
     }
+    determineSpawnPosition(world);
     DEBUG_LOG("Generating Lightmaps\n");
     for (i32 x = x_start; x <= x_end; x++) {
         for (i32 z = z_start; z <= z_end; z++) {
@@ -1616,11 +1694,8 @@ void worldDropItemStack(World* world,
         0
     );
     velocity = rotationToDirection(&velocity);
-    velocity = vec3_const_mul(
-        velocity,
-        4096
-    );
-    item->world_entity->physics_object.velocity = vec3_i32(0);
+    velocity = vec3_const_lshift(velocity, FIXED_POINT_SHIFT);
+    item->world_entity->physics_object.velocity = VEC3_I32_ZERO;
     item->world_entity->physics_object.position = vec3_add(
         player->entity.physics_object.position,
         velocity

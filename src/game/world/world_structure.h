@@ -31,6 +31,7 @@ typedef struct World {
         u32 vx;
         u32 vz;
     } head; // Top left, effective (0,0) of 2D array of chunks
+    SVECTOR spawn_position;
     LightLevel internal_light_level;
     u16 time_ticks;
     u32 day_count;

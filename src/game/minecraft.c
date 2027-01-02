@@ -20,6 +20,7 @@
 #include "overlay/debug.h"
 #include "world/level/overworld_flatland.h"
 #include "world/level/overworld_perlin.h"
+#include "world/level/block_test.h"
 #include "weather/weather.h"
 // #include "../core/console.h"
 #include "../debug/debug_defines.h"
@@ -124,21 +125,21 @@ void Minecraft_init(VSelf, UNUSED void* ctx) {
     world = worldNew();
     DYN_PTR(
         &world->chunk_provider,
-        OverworldPerlinChunkProvider,
+        BlockTestChunkProvider,
         IChunkProvider,
-        malloc(sizeof(OverworldPerlinChunkProvider))
+        malloc(sizeof(BlockTestChunkProvider))
     );
     worldInit(world, &self->ctx);
     // Initialise player
     player = playerNew();
     playerInit(player, world, &self->camera);
-
-    // TODO: Algorithmically find player spawn position
-    const VECTOR player_positon = vec3_i32(
-        -(ONE_BLOCK * 1),
-        (CHUNK_BLOCK_SIZE + (BLOCK_SIZE << 1)) << FIXED_POINT_SHIFT,
-        ONE_BLOCK * 2
-    );
+    // const VECTOR player_positon = vec3_i32(
+    //     -(ONE_BLOCK * 1),
+    //     (CHUNK_BLOCK_SIZE + (BLOCK_SIZE << 1)) << FIXED_POINT_SHIFT,
+    //     ONE_BLOCK * 2
+    // );
+    // iPhysicsObjectSetPosition(&player->entity.physics_object, &player_positon);
+    const VECTOR player_positon = vec3_as(VECTOR, world->spawn_position);
     iPhysicsObjectSetPosition(&player->entity.physics_object, &player_positon);
 #if isDebugFlagEnabled(PLAYER_NOCLIP)
     player->entity.physics_object.flags.no_clip = true;

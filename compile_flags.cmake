@@ -30,7 +30,7 @@ target_compile_definitions(PSXMC PUBLIC -DPSXMC_DEBUG_OVERLAY_DURATION_TREE=1)
 # ==== Player ====
 
 # No-clip
-target_compile_definitions(PSXMC PUBLIC -DPSXMC_DEBUG_PLAYER_NOCLIP=0)
+target_compile_definitions(PSXMC PUBLIC -DPSXMC_DEBUG_PLAYER_NOCLIP=1)
 
 # ==== PCSX-Redux MIPS API ====
 

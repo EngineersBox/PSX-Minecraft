@@ -21,6 +21,7 @@
 #include "block_crafting_table.h"
 #include "block_furnace.h"
 #include "block_chest.h"
+#include "block_wooden_stairs.h"
 
 #define DEBUG_BLOCK_ID_CHECK 1
 
